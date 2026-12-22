@@ -1,0 +1,33 @@
+import type { PaginationMeta } from "./general.types";
+
+export interface SafeRentFrequency {
+  id: string;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateRentFrequencyInput {
+  name: string;
+  isActive?: boolean;
+}
+
+export interface UpdateRentFrequencyInput {
+  name?: string;
+  isActive?: boolean;
+}
+
+export interface RentFrequencyQueryParams {
+  page: number;
+  limit: number;
+  search?: string;
+  isActive?: boolean;
+  sortBy?: "createdAt" | "name";
+  sortOrderDir?: "asc" | "desc";
+}
+
+export interface PaginatedRentFrequenciesResult {
+  items: SafeRentFrequency[];
+  pagination: PaginationMeta;
+}

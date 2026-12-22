@@ -1,0 +1,24 @@
+.hive-rich-editor .ql-toolbar.ql-snow {
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  padding: 8px 10px;
+}
+
+.hive-rich-editor .ql-container.ql-snow {
+  border: none;
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.hive-rich-editor .ql-editor {
+  min-height: var(--editor-min-height, 220px);
+  color: #0f172a;
+  line-height: 1.65;
+  padding: 14px 16px;
+}
+
+.hive-rich-editor .ql-editor.ql-blank::before {
+  color: #94a3b8;
+  font-style: normal;
+}
