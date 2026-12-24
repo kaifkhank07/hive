@@ -78,7 +78,7 @@ export default function PickYourCity() {
               return (
                 <Link
                   key={item.id}
-                  href={`/hostel-listing?city=${encodeURIComponent(item.slug)}`}
+                  href={`/hostel-listing/${encodeURIComponent(item.slug)}`}
                   className="group flex items-center justify-between border-b border-black/75 py-5 transition-colors hover:bg-cream/50 sm:py-6"
                 >
                   {/* Index & City Name */}

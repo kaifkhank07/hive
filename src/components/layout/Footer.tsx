@@ -138,7 +138,7 @@ export default function Footer() {
                   publicCities.map((link) => (
                     <li key={link.id}>
                       <Link
-                        href={`/hostel-listing?city=${encodeURIComponent(link.slug)}`}
+                        href={`/pg-listing/${encodeURIComponent(link.slug)}`}
                         className="text-[13px] text-white/80 transition-colors hover:text-yellow sm:text-[15px] capitalize"
                       >
                         PG in {link.name}
