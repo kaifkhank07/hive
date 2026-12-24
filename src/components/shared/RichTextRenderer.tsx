@@ -39,21 +39,26 @@ export default function RichTextRenderer({
   className = "",
   fallback = "",
 }: RichTextRendererProps) {
-  const raw = (content ?? "").replace(/\u00a0/g, " ").trim() || fallback;
+  const raw = (content ?? "")
+    .replace(/\u00a0/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .trim() || fallback;
   if (!raw) return null;
 
   if (isHtmlContent(raw)) {
     const cleanHtml = sanitizeRichHtml(raw);
     return (
       <div
-        className={`prose prose-sm max-w-none text-slate-700 ${className}`}
+        className={`prose prose-sm max-w-full min-w-0 break-words [overflow-wrap:anywhere] text-slate-700 [&_*]:max-w-full [&_*]:break-words [&_*]:[overflow-wrap:anywhere] ${className}`}
         dangerouslySetInnerHTML={{ __html: cleanHtml }}
       />
     );
   }
 
   return (
-    <div className={`space-y-3 text-slate-700 ${className}`}>
+    <div
+      className={`space-y-3 max-w-full min-w-0 break-words [overflow-wrap:anywhere] text-slate-700 ${className}`}
+    >
       {raw
         .split(/\n{2,}/)
         .map((p) => p.trim())

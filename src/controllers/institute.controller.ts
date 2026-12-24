@@ -262,7 +262,7 @@ export async function deleteInstitute(
     const targetId = await resolveIdParam(context.params, "Institute");
 
     await connectToDatabase();
-    const inUse = await Hostel.exists({ institute: targetId });
+    const inUse = await Hostel.exists({ "institute.institute": targetId });
     if (inUse) {
       throw new AppError(
         "Cannot delete institute because it is linked to one or more hostels.",

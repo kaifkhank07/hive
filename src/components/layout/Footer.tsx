@@ -1,63 +1,63 @@
+"use client";
+
+import { useEffect } from "react";
+import { info_data } from "@/data/info";
+import { useMasterStore } from "@/store/useMasterStore";
 import Link from "next/link";
 
 const footerColumns = [
   {
     title: "Explore",
     links: [
-      { label: "All Hostels", href: "#hostels" },
-      { label: "Testimonials", href: "#testimonials" },
-      { label: "Gallery", href: "#gallery" },
-      { label: "FAQ", href: "#faq" },
-      { label: "Blog", href: "#blog" },
-      { label: "Site Map", href: "#sitemap" },
+      { label: "All Hostels", href: "/hostel-listing" },
+      { label: "Testimonials", href: "/testimonial" },
+      { label: "Gallery", href: "/gallery" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Blog", href: "/blog" },
+      { label: "Site Map", href: "/sitemap" },
     ],
   },
   {
     title: "Hive",
     links: [
-      { label: "Hive Luxe", href: "#hive-luxe" },
-      { label: "Hive Connect", href: "#hive-connect" },
-      { label: "Careers", href: "#careers" },
-      { label: "Partner with Us", href: "#partner" },
-      { label: "Investors", href: "#investors" },
+      { label: "Hive Luxe", href: "/hive-lux" },
+      { label: "Hive Connect", href: "/hive-connect" },
+      { label: "Careers", href: "/career" },
+      { label: "Partner with Us", href: "/partner-with-us" },
+      { label: "Investors", href: "/investor-relation" },
     ],
   },
   {
     title: "Help",
     links: [
-      { label: "Contact Us", href: "#contact" },
-      { label: "Terms & Condition", href: "#terms" },
-      { label: "Privacy Policy", href: "#privacy" },
-      { label: "Refund Policy", href: "#refunds" },
-    ],
-  },
-  {
-    title: "PG By City",
-    links: [
-      { label: "PG in Delhi", href: "#hostels" },
-      { label: "PG in Mumbai", href: "#hostels" },
-      { label: "PG in Indore", href: "#hostels" },
-      { label: "PG in Dehradun", href: "#hostels" },
-      { label: "PG in Bangalore", href: "#hostels" },
-      { label: "PG in Noida", href: "#hostels" },
-      { label: "PG in Greater Noida", href: "#hostels" },
-      { label: "PG in Ahmedabad", href: "#hostels" },
-      { label: "PG in Jaipur", href: "#hostels" },
+      { label: "Contact Us", href: "/contact-us" },
+      { label: "Terms & Condition", href: "/terms-and-condition" },
+      { label: "Privacy Policy", href: "/policy" },
+      { label: "Refund Policy", href: "/refund" },
     ],
   },
 ];
 
 const bottomLinks = [
-  { label: "Instagram", href: "#instagram" },
-  { label: "LinkedIn", href: "#linkedin" },
-  { label: "Facebook", href: "#facebook" },
-  { label: "Terms", href: "#terms" },
-  { label: "Privacy", href: "#privacy" },
-  { label: "Refunds", href: "#refunds" },
-  { label: "Aurus ↗", href: "#aurus" },
+  { label: "Terms", href: "/terms-and-condition" },
+  { label: "Privacy", href: "/policy" },
+  { label: "Refunds", href: "/refund" },
 ];
 
 export default function Footer() {
+  const {
+    publicCities,
+    isLoadingPublicCities,
+    publicCitiesError,
+    fetchPublicCities,
+  } = useMasterStore();
+
+  useEffect(() => {
+    if (publicCities.length === 0) {
+      fetchPublicCities();
+    }
+  }, [fetchPublicCities, publicCities.length]);
+
   return (
     <footer className="mt-6 sm:mt-8 lg:mt-14 w-full rounded-t-[32px] bg-dark-brown text-white sm:rounded-t-[40px]">
       <div className="max-w-width mx-auto px-6 pt-12 pb-6 sm:px-10 sm:pt-16 lg:px-20 space-y-10">
@@ -72,23 +72,24 @@ export default function Footer() {
 
             <div className="flex flex-col items-start gap-3">
               <Link
-                href="tel:8238482384"
+                href={`tel:+91${info_data.mobile}`}
                 className="inline-flex items-center justify-center rounded-full bg-yellow px-6 py-3 text-xs font-bold text-black transition-opacity hover:opacity-90 sm:text-sm"
               >
-                Call 82384 82384
+                Call {info_data.mobile}
               </Link>
               <Link
-                href="mailto:hello@thehivehostels.com"
+                href={`mailto:${info_data.email}`}
                 className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3 text-xs font-medium text-white transition-colors hover:border-yellow hover:text-yellow sm:text-sm"
               >
-                hello@thehivehostels.com
+                {info_data.email}
               </Link>
             </div>
 
-            <p className="max-w-xs text-[12px] sm:text-[14px] leading-relaxed text-white/55">
-              1001, 1002, Sapphire Plaza, Dadabhai Rd, Pond Gaothan, Navpada,
-              Kamala Nagar, Vile Parle West, Mumbai, Maharashtra 400056
-            </p>
+            <Link
+              href={info_data.location}
+              className="max-w-xs text-[12px] sm:text-[14px] leading-relaxed text-white/55">
+              {info_data.address}
+            </Link>
           </div>
 
           {/* Right Navigation Columns */}
@@ -112,6 +113,41 @@ export default function Footer() {
                 </ul>
               </div>
             ))}
+
+            <div className="space-y-3 sm:space-y-4">
+              <h3 className="text-[11px] sm:text-[13px] font-bold uppercase tracking-widest text-yellow">
+                PG By City
+              </h3>
+              <ul className="space-y-0.5 sm:space-y-2.5">
+                {isLoadingPublicCities && publicCities.length === 0 ? (
+                  Array.from({ length: 4 }).map((_, idx) => (
+                    <li
+                      key={idx}
+                      className="h-4 w-24 animate-pulse rounded bg-white/15"
+                    />
+                  ))
+                ) : publicCitiesError && publicCities.length === 0 ? (
+                  <li className="text-[13px] text-white/50 sm:text-[15px]">
+                    Unable to load cities
+                  </li>
+                ) : publicCities.length === 0 ? (
+                  <li className="text-[13px] text-white/50 sm:text-[15px]">
+                    Coming soon
+                  </li>
+                ) : (
+                  publicCities.map((link) => (
+                    <li key={link.id}>
+                      <Link
+                        href={`/hostel-listing?city=${encodeURIComponent(link.slug)}`}
+                        className="text-[13px] text-white/80 transition-colors hover:text-yellow sm:text-[15px] capitalize"
+                      >
+                        PG in {link.name}
+                      </Link>
+                    </li>
+                  ))
+                )}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -125,20 +161,44 @@ export default function Footer() {
         {/* Bottom Copyright Bar */}
         <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-5 text-[12px] sm:text-[14px] text-white/55 sm:flex-row sm:items-center">
           <p>
-            &copy; 2026 Colstay Private Limited &middot; CIN U55209MH2019PTC325971
+            &copy; 2026 Colstay Private Limited &middot; CIN {info_data.cin}
           </p>
 
           <ul className="flex flex-wrap items-center gap-4 sm:gap-5">
-            {bottomLinks.map((link) => (
-              <li key={link.label}>
+            {info_data.social.map((item, index) => (
+              <li key={index}>
                 <Link
-                  href={link.href}
+                  href={item.href}
+                  target="_blank"
                   className="transition-colors hover:text-white"
                 >
-                  {link.label}
+                  {item.name}
                 </Link>
               </li>
             ))}
+
+            {bottomLinks.map((item, index) => (
+              <li key={index}>
+                <Link
+                  href={item.href}
+                  className="transition-colors hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+
+            {info_data.family && info_data.family.length > 0 && (
+              <li>
+                <Link
+                  href={info_data?.family[0].href}
+                  target="_blank"
+                  className="transition-colors hover:text-white"
+                >
+                  {info_data?.family[0]?.name} <span className="mt-2">↗</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

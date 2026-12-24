@@ -19,7 +19,7 @@ function getBaseCookieOptions() {
   return {
     name: getAdminCookieName(),
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.APP_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
   };

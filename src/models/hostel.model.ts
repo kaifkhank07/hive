@@ -21,6 +21,11 @@ export interface IHostelRent {
   frequency: mongoose.Types.ObjectId;
 }
 
+export interface IHostelInstitute {
+  institute: mongoose.Types.ObjectId;
+  distance?: string;
+}
+
 export interface IHostelDocument extends Document {
   title: string;
   slug: string;
@@ -34,7 +39,7 @@ export interface IHostelDocument extends Document {
   occupancy: mongoose.Types.ObjectId[];
   room: mongoose.Types.ObjectId[];
   services: mongoose.Types.ObjectId[];
-  institute: mongoose.Types.ObjectId[];
+  institute: IHostelInstitute[];
   rating: IHostelRating;
   description: string;
   location: {
@@ -168,6 +173,23 @@ const HostelLocationSchema = new Schema(
   { _id: false }
 );
 
+const HostelInstituteSchema = new Schema<IHostelInstitute>(
+  {
+    institute: {
+      type: Schema.Types.ObjectId,
+      ref: "Institute",
+      required: [true, "Institute reference is required"],
+      index: true,
+    },
+    distance: {
+      type: String,
+      trim: true,
+      maxlength: [100, "Distance cannot exceed 100 characters"],
+    },
+  },
+  { _id: false }
+);
+
 const HostelSchema = new Schema<IHostelDocument>(
   {
     title: {
@@ -243,13 +265,10 @@ const HostelSchema = new Schema<IHostelDocument>(
         index: true,
       },
     ],
-    institute: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Institute",
-        index: true,
-      },
-    ],
+    institute: {
+      type: [HostelInstituteSchema],
+      default: [],
+    },
     rating: {
       type: HostelRatingSchema,
       default: () => ({ star: 0, userCount: 0 }),
@@ -283,14 +302,6 @@ const HostelSchema = new Schema<IHostelDocument>(
 
 HostelSchema.index({ "location.city": 1, "location.locality": 1 });
 HostelSchema.index({ "rent.amount": 1, "rent.frequency": 1 });
-
-if (
-  process.env.NODE_ENV !== "production" &&
-  mongoose.models.Hostel &&
-  !mongoose.models.Hostel.schema.path("faqs")
-) {
-  mongoose.deleteModel("Hostel");
-}
 
 export const Hostel: Model<IHostelDocument> =
   (mongoose.models.Hostel as Model<IHostelDocument>) ||

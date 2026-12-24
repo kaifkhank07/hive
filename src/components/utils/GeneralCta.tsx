@@ -1,23 +1,35 @@
+"use client"
+
 import Link from "next/link";
 import Heading from "./Heading";
 import Description from "./Description";
+import { useState } from "react";
+import ScheduleVisitModal from "../shared/ScheduleVisitModal";
+import EnquiryModal from "../shared/EnquiryModal";
 
 export type CtaButton =
   | {
-    type: "link";
-    label: string;
-    href: string;
-    variant?: "primary" | "outline";
-    className?: string;
-  }
+      type: "link";
+      label: string;
+      href: string;
+      variant?: "primary" | "outline";
+      className?: string;
+    }
   | {
-    type: "button";
-    label: string;
-    onClick?: () => void;
-    buttonType?: "button" | "submit" | "reset";
-    variant?: "primary" | "outline";
-    className?: string;
-  };
+      type: "button";
+      label: string;
+      onClick?: () => void;
+      buttonType?: "button" | "submit" | "reset";
+      variant?: "primary" | "outline";
+      className?: string;
+    }
+  | {
+      type: "modal";
+      label: string;
+      modal: "schedule-visit" | "enquiry";
+      variant?: "primary" | "outline";
+      className?: string;
+    };
 
 interface GeneralCtaProps {
   text: string;
@@ -39,6 +51,9 @@ export default function GeneralCta({
   buttons = [],
   headingWidth = "max-w-[50rem]",
 }: GeneralCtaProps) {
+  const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
+  const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
+
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
@@ -69,6 +84,25 @@ export default function GeneralCta({
                   );
                 }
 
+                if (btn.type === "modal") {
+                  return (
+                    <button
+                      key={`${btn.label}-${index}`}
+                      type="button"
+                      onClick={() => {
+                        if (btn.modal === "enquiry") {
+                          setIsEnquiryModalOpen(true);
+                        } else {
+                          setIsVisitModalOpen(true);
+                        }
+                      }}
+                      className={classes}
+                    >
+                      {btn.label}
+                    </button>
+                  );
+                }
+
                 return (
                   <button
                     key={`${btn.label}-${index}`}
@@ -84,6 +118,15 @@ export default function GeneralCta({
           )}
         </div>
       </div>
+
+      <ScheduleVisitModal
+        isOpen={isVisitModalOpen}
+        onClose={() => setIsVisitModalOpen(false)}
+      />
+      <EnquiryModal
+        isOpen={isEnquiryModalOpen}
+        onClose={() => setIsEnquiryModalOpen(false)}
+      />
     </section>
   );
 }

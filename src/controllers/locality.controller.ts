@@ -242,3 +242,40 @@ export async function deleteLocality(
     return handleError(error, operation);
   }
 }
+
+export async function listPublic(request: NextRequest): Promise<NextResponse> {
+  const operation = "listPublic";
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const search = searchParams.get("search")?.trim();
+    const cityId =
+      searchParams.get("cityId")?.trim() || searchParams.get("city")?.trim();
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(searchParams.get("limit") || "100", 10) || 100)
+    );
+
+    await connectToDatabase();
+
+    const filter: Record<string, unknown> = { isActive: true };
+    if (cityId) filter.city = cityId;
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), "i");
+      filter.$or = [{ name: regex }, { slug: regex }];
+    }
+
+    const docs = await Locality.find(filter)
+      .populate("city")
+      .collation({ locale: "en", strength: 2 })
+      .sort({ name: 1 })
+      .limit(limit)
+      .exec();
+
+    return apiSuccess(
+      { items: docs.map(formatSafeLocality) },
+      "Public localities retrieved successfully."
+    );
+  } catch (error) {
+    return handleError(error, operation);
+  }
+}

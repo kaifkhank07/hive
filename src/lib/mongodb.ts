@@ -4,7 +4,7 @@ import { createLogger } from "@/lib/logger";
 const logger = createLogger("MongoDB");
 
 function resolveDbName(): string {
-  const mode = (process.env.NODE_ENV || "development")
+  const mode = (process.env.APP_ENV || "development")
     .trim()
     .toLowerCase();
 

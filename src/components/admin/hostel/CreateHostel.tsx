@@ -6,7 +6,7 @@ import { useMasterStore } from "@/store/useMasterStore";
 import { Btn, FormField, TextInput } from "../ui/AdminUI";
 import RichTextEditor, { isQuillEmpty } from "../ui/RichTextEditor";
 import Icon from "../ui/AdminIcons";
-import { TENANT_TYPES, type IHostelFaq, type TenantType } from "@/types/hostel.types";
+import { TENANT_TYPES, type IHostelFaq, type IHostelInstituteInput, type TenantType } from "@/types/hostel.types";
 import type { SafeLocality } from "@/types/locality.types";
 import type { SafeInstitute } from "@/types/institute.types";
 import { createBaseSlug } from "@/lib/slug";
@@ -75,7 +75,7 @@ export default function CreateHostel({
   const [selectedOccupancies, setSelectedOccupancies] = useState<string[]>([]);
   const [selectedRooms, setSelectedRooms] = useState<string[]>([]);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
-  const [selectedInstitutes, setSelectedInstitutes] = useState<string[]>([]);
+  const [selectedInstitutes, setSelectedInstitutes] = useState<IHostelInstituteInput[]>([]);
 
   // Photos & Media
   const [frontImageFile, setFrontImageFile] = useState<File | null>(null);
@@ -359,7 +359,17 @@ export default function CreateHostel({
 
   const handleToggleInstitute = (id: string) => {
     setSelectedInstitutes((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+      prev.some((item) => item.institute === id)
+        ? prev.filter((item) => item.institute !== id)
+        : [...prev, { institute: id, distance: "" }]
+    );
+  };
+
+  const handleInstituteDistanceChange = (id: string, distance: string) => {
+    setSelectedInstitutes((prev) =>
+      prev.map((item) =>
+        item.institute === id ? { ...item, distance } : item
+      )
     );
   };
 
@@ -1118,7 +1128,14 @@ export default function CreateHostel({
                         if (selectedInstitutes.length === cityInstitutes.length) {
                           setSelectedInstitutes([]);
                         } else {
-                          setSelectedInstitutes(cityInstitutes.map((i) => i.id));
+                          setSelectedInstitutes(
+                            cityInstitutes.map((i) => {
+                              const existing = selectedInstitutes.find(
+                                (item) => item.institute === i.id
+                              );
+                              return existing || { institute: i.id, distance: "" };
+                            })
+                          );
                         }
                       }}
                       className="text-xs text-orange-600 font-bold hover:underline cursor-pointer"
@@ -1148,31 +1165,51 @@ export default function CreateHostel({
                     No institutes found for this city. You can add them under City Management.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-white rounded-xl border border-slate-200/60">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-1 bg-white rounded-xl border border-slate-200/60">
                     {cityInstitutes.map((inst) => {
-                      const isSelected = selectedInstitutes.includes(inst.id);
+                      const selectedEntry = selectedInstitutes.find(
+                        (item) => item.institute === inst.id
+                      );
+                      const isSelected = Boolean(selectedEntry);
                       return (
-                        <button
+                        <div
                           key={inst.id}
-                          type="button"
-                          onClick={() => handleToggleInstitute(inst.id)}
-                          className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
+                          className={`p-2.5 rounded-xl border text-xs transition flex flex-col gap-2 ${
                             isSelected
-                              ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                              ? "bg-orange-50 border-orange-300 text-orange-950"
                               : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                           }`}
                         >
-                          <span
-                            className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                              isSelected
-                                ? "bg-orange-500 border-orange-500 text-white"
-                                : "border-slate-300 bg-white"
-                            }`}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleInstitute(inst.id)}
+                            className="font-semibold flex items-center gap-2 text-left cursor-pointer w-full"
                           >
-                            {isSelected && <span className="text-[9px]">✓</span>}
-                          </span>
-                          <span className="truncate">{inst.name}</span>
-                        </button>
+                            <span
+                              className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
+                                isSelected
+                                  ? "bg-orange-500 border-orange-500 text-white"
+                                  : "border-slate-300 bg-white"
+                              }`}
+                            >
+                              {isSelected && <span className="text-[9px]">✓</span>}
+                            </span>
+                            <span className={`truncate ${isSelected ? "font-bold" : ""}`}>
+                              {inst.name}
+                            </span>
+                          </button>
+                          {isSelected && (
+                            <input
+                              type="text"
+                              value={selectedEntry?.distance || ""}
+                              onChange={(e) =>
+                                handleInstituteDistanceChange(inst.id, e.target.value)
+                              }
+                              placeholder="Distance (optional, e.g. 500 m)"
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-orange-200 bg-white text-[11px] font-normal text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-400/30"
+                            />
+                          )}
+                        </div>
                       );
                     })}
                   </div>

@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Eyebrow from "../utils/Eyebrow";
+import { useMasterStore } from "@/store/useMasterStore";
+import { useLeadStore } from "@/store/useLeadStore";
 
 export interface EnquiryModalProps {
   isOpen: boolean;
@@ -11,7 +13,7 @@ export interface EnquiryModalProps {
   initialCity?: string;
 }
 
-const cityOptions = ["Mumbai", "Ahmedabad", "Noida", "Pune", "Jalandhar"];
+const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
 
 function CheckCircleIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -56,6 +58,9 @@ export function EnquiryModal({
   onClose,
   initialCity = "",
 }: EnquiryModalProps) {
+  const { publicCities, fetchPublicCities } = useMasterStore();
+  const { createPublicEnquiry } = useLeadStore();
+
   const [fullName, setFullName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [email, setEmail] = useState("");
@@ -77,6 +82,21 @@ export function EnquiryModal({
     }
   }, [errorMessage]);
 
+  useEffect(() => {
+    if (publicCities.length === 0) {
+      void fetchPublicCities();
+    }
+  }, [fetchPublicCities, publicCities.length]);
+
+  const cityOptions = useMemo(() => {
+    if (publicCities && publicCities.length > 0) {
+      return publicCities
+        .map((c) => c.name)
+        .filter((n): n is string => Boolean(n));
+    }
+    return FALLBACK_CITIES;
+  }, [publicCities]);
+
   const handleClose = useCallback(() => {
     if (isSubmitting) return;
 
@@ -91,6 +111,14 @@ export function EnquiryModal({
 
     onClose();
   }, [isSubmitting, onClose, initialCity]);
+
+  useEffect(() => {
+    if (!isSubmitted) return;
+    const timer = setTimeout(() => {
+      handleClose();
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isSubmitted, handleClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -111,7 +139,7 @@ export function EnquiryModal({
 
   if (!isOpen || typeof document === "undefined") return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!fullName.trim()) {
@@ -141,7 +169,7 @@ export function EnquiryModal({
     }
 
     if (!gender) {
-      setErrorMessage("Please select stay preference (Girls or Boys).");
+      setErrorMessage("Please select gender (Girls or Boys).");
       return;
     }
 
@@ -152,8 +180,35 @@ export function EnquiryModal({
 
     setIsSubmitting(true);
     setErrorMessage(null);
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+
+    try {
+      const res = await createPublicEnquiry({
+        name: fullName.trim(),
+        number: phoneTrimmed,
+        email: email.trim() || undefined,
+        hostelCity: hostelCity.trim(),
+        gender: gender === "Girls" ? "female" : "male",
+      });
+
+      if (!res.success) {
+        setErrorMessage(
+          res.message || "Unable to submit your enquiry. Please try again."
+        );
+        return;
+      }
+
+      setFullName("");
+      setMobileNumber("");
+      setEmail("");
+      setHostelCity(initialCity || "");
+      setGender("");
+      setAgreed(false);
+      setIsSubmitted(true);
+    } catch {
+      setErrorMessage("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -324,7 +379,7 @@ export function EnquiryModal({
                 {/* Gender */}
                 <div className="sm:col-span-2">
                   <label htmlFor="enquiry-gender" className={labelClass}>
-                    Stay Preference <span className="text-black">*</span>
+                    Gender <span className="text-black">*</span>
                   </label>
                   <div className="relative w-full">
                     <select
@@ -359,16 +414,14 @@ export function EnquiryModal({
                 <span>
                   I agree to the{" "}
                   <Link
-                    href="/terms"
-                    target="_blank"
+                    href="/terms-and-condition"
                     className="font-medium text-black underline underline-offset-2"
                   >
                     terms
                   </Link>{" "}
                   and{" "}
                   <Link
-                    href="/privacy"
-                    target="_blank"
+                    href="/policy"
                     className="font-medium text-black underline underline-offset-2"
                   >
                     privacy policy

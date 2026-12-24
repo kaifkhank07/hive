@@ -7,7 +7,7 @@ const logger = createLogger("JWT");
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.APP_ENV === "production") {
       throw new Error("JWT_SECRET must be set in production environment.");
     }
     logger.warn("JWT_SECRET is not defined; using development fallback.", {

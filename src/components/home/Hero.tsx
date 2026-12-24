@@ -1,23 +1,117 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
 import { useAssets } from "@/data/assets";
-
-const cities = ["Mumbai", "Delhi", "Bengaluru", "Pune", "Hyderabad"];
+import { useMasterStore } from "@/store/useMasterStore";
 
 export default function Hero() {
-  const [city, setCity] = useState("Mumbai");
-  const [college, setCollege] = useState("");
+  const router = useRouter();
+  const {
+    publicCities,
+    isLoadingPublicCities,
+    fetchPublicCities,
+    publicInstitutes,
+    isLoadingPublicInstitutes,
+    fetchPublicInstitutes,
+  } = useMasterStore();
+
+  const [citySearch, setCitySearch] = useState("");
+  const [selectedCitySlug, setSelectedCitySlug] = useState("");
+  const [isCityOpen, setIsCityOpen] = useState(false);
+  const [instituteSearch, setInstituteSearch] = useState("");
+  const [selectedInstituteSlug, setSelectedInstituteSlug] = useState("");
+  const [isInstituteOpen, setIsInstituteOpen] = useState(false);
+
+  const cityDropdownRef = useRef<HTMLDivElement>(null);
+  const instituteDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (publicCities.length === 0) {
+      void fetchPublicCities();
+    }
+  }, [fetchPublicCities, publicCities.length]);
+
+  const selectedCity = useMemo(
+    () => publicCities.find((c) => c.slug === selectedCitySlug) ?? null,
+    [publicCities, selectedCitySlug]
+  );
+
+  useEffect(() => {
+    if (selectedCity?.id) {
+      void fetchPublicInstitutes({ cityId: selectedCity.id, limit: 100 });
+    } else {
+      void fetchPublicInstitutes({ limit: 100 });
+    }
+  }, [selectedCity?.id, fetchPublicInstitutes]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as Node;
+      if (
+        cityDropdownRef.current &&
+        !cityDropdownRef.current.contains(target)
+      ) {
+        setIsCityOpen(false);
+      }
+      if (
+        instituteDropdownRef.current &&
+        !instituteDropdownRef.current.contains(target)
+      ) {
+        setIsInstituteOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredCities = useMemo(() => {
+    const q = citySearch.trim().toLowerCase();
+    if (!q) return publicCities;
+    return publicCities.filter((city) => city.name.toLowerCase().includes(q));
+  }, [publicCities, citySearch]);
+
+  const filteredInstitutes = useMemo(() => {
+    const q = instituteSearch.trim().toLowerCase();
+    if (!q) return publicInstitutes;
+    return publicInstitutes.filter((inst) =>
+      inst.name.toLowerCase().includes(q)
+    );
+  }, [publicInstitutes, instituteSearch]);
+
+  function handleCitySelect(nextSlug: string, nextName: string) {
+    setSelectedCitySlug(nextSlug);
+    setCitySearch(nextName);
+    setIsCityOpen(false);
+    setInstituteSearch("");
+    setSelectedInstituteSlug("");
+    setIsInstituteOpen(false);
+  }
+
+  function handleSelectInstitute(slug: string, name: string) {
+    setSelectedInstituteSlug(slug);
+    setInstituteSearch(name);
+    setIsInstituteOpen(false);
+  }
 
   function handleSearch(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const params = new URLSearchParams();
+    if (selectedCitySlug) {
+      params.set("city", selectedCitySlug);
+    }
+    if (selectedInstituteSlug) {
+      params.set("institute", selectedInstituteSlug);
+    }
+    const qs = params.toString();
+    router.push(qs ? `/hostel-listing?${qs}` : "/hostel-listing");
   }
 
   return (
-    <section className="w-full sm:min-h-[85vh] px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+    <section className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
       <div className="w-full max-w-width mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:px-12">
         {/* Left Content */}
         <div className="space-y-6 sm:space-y-8">
@@ -49,10 +143,13 @@ export default function Hero() {
           {/* Room Finder Bar */}
           <form
             onSubmit={handleSearch}
-            className="flex max-w-xl flex-col items-stretch gap-3 rounded-3xl border border-beige bg-white p-2 sm:flex-row sm:items-center sm:rounded-2xl sm:pl-6"
+            className="relative flex max-w-xl flex-col items-stretch gap-3 rounded-3xl border border-beige bg-white p-2 sm:flex-row sm:items-center sm:rounded-2xl sm:pl-6"
           >
-            {/* City Field */}
-            <div className="flex flex-col px-3 py-1 sm:min-w-[130px] sm:px-0">
+            {/* City Search-Select Field */}
+            <div
+              ref={cityDropdownRef}
+              className="relative flex flex-col px-3 py-1 sm:min-w-[140px] sm:px-0"
+            >
               <label
                 htmlFor="hero-city"
                 className="text-[10px] font-semibold uppercase tracking-wider text-brown/70"
@@ -60,51 +157,215 @@ export default function Hero() {
                 City
               </label>
               <div className="relative mt-0.5 flex items-center">
-                <select
+                <input
                   id="hero-city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full appearance-none bg-transparent pr-5 text-sm font-medium text-black outline-none"
+                  type="text"
+                  role="combobox"
+                  aria-expanded={isCityOpen}
+                  aria-controls="hero-city-listbox"
+                  aria-autocomplete="list"
+                  autoComplete="off"
+                  value={citySearch}
+                  onFocus={() => {
+                    setIsCityOpen(true);
+                    setIsInstituteOpen(false);
+                  }}
+                  onChange={(e) => {
+                    setCitySearch(e.target.value);
+                    setSelectedCitySlug("");
+                    setInstituteSearch("");
+                    setSelectedInstituteSlug("");
+                    setIsCityOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setIsCityOpen(false);
+                    }
+                  }}
+                  placeholder={
+                    isLoadingPublicCities && publicCities.length === 0
+                      ? "Loading..."
+                      : "City Name"
+                  }
+                  className="w-full bg-transparent pr-5 text-sm font-medium text-black placeholder:font-normal placeholder:text-brown/50 outline-none"
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Toggle city options"
+                  onClick={() => {
+                    setIsCityOpen((prev) => !prev);
+                    setIsInstituteOpen(false);
+                  }}
+                  className="absolute right-0 text-brown cursor-pointer"
                 >
-                  {cities.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                <svg
-                  className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-brown"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M6 8l4 4 4-4" />
-                </svg>
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform ${isCityOpen ? "rotate-180" : ""
+                      }`}
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 8l4 4 4-4" />
+                  </svg>
+                </button>
               </div>
+
+              {isCityOpen && (
+                <ul
+                  id="hero-city-listbox"
+                  role="listbox"
+                  className="absolute left-0 right-0 top-full z-30 mt-3 max-h-56 min-w-[180px] overflow-y-auto rounded-2xl border border-beige bg-white p-1.5 shadow-lg"
+                >
+                  {isLoadingPublicCities && publicCities.length === 0 ? (
+                    <li className="px-3 py-2 text-xs text-brown/70">
+                      Loading cities...
+                    </li>
+                  ) : filteredCities.length === 0 ? (
+                    <li className="px-3 py-2 text-xs text-brown/70">
+                      {publicCities.length === 0
+                        ? "No cities available"
+                        : "No matching cities"}
+                    </li>
+                  ) : (
+                    filteredCities.map((item) => {
+                      const isSelected = selectedCitySlug === item.slug;
+                      return (
+                        <li
+                          key={item.id}
+                          role="option"
+                          aria-selected={isSelected}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCitySelect(item.slug, item.name)
+                            }
+                            className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${isSelected
+                              ? "bg-yellow font-semibold text-black"
+                              : "text-black hover:bg-cream"
+                              }`}
+                          >
+                            {item.name}
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
             </div>
 
             {/* Divider */}
             <div className="hidden h-8 w-px bg-beige sm:block" />
 
-            {/* College Field */}
-            <div className="flex flex-1 flex-col px-3 py-1 sm:px-0">
+            {/* College Search-Select Field */}
+            <div
+              ref={instituteDropdownRef}
+              className="relative flex flex-1 flex-col px-3 py-1 sm:px-0"
+            >
               <label
                 htmlFor="hero-college"
                 className="text-[10px] font-semibold uppercase tracking-wider text-brown/70"
               >
                 College
               </label>
-              <input
-                id="hero-college"
-                type="text"
-                value={college}
-                onChange={(e) => setCollege(e.target.value)}
-                placeholder="NMIMS, Xavier's, KC.."
-                className="mt-0.5 w-full bg-transparent text-sm text-black placeholder:text-brown/50 outline-none"
-              />
+              <div className="relative mt-0.5 flex items-center">
+                <input
+                  id="hero-college"
+                  type="text"
+                  role="combobox"
+                  aria-expanded={isInstituteOpen}
+                  aria-controls="hero-college-listbox"
+                  aria-autocomplete="list"
+                  autoComplete="off"
+                  value={instituteSearch}
+                  onFocus={() => setIsInstituteOpen(true)}
+                  onChange={(e) => {
+                    setInstituteSearch(e.target.value);
+                    setSelectedInstituteSlug("");
+                    setIsInstituteOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setIsInstituteOpen(false);
+                    }
+                  }}
+                  placeholder={
+                    isLoadingPublicInstitutes
+                      ? "Loading colleges..."
+                      : "NMIMS, Xavier's, KC.."
+                  }
+                  className="w-full bg-transparent pr-5 text-sm text-black placeholder:text-brown/50 outline-none"
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Toggle college options"
+                  onClick={() => setIsInstituteOpen((prev) => !prev)}
+                  className="absolute right-0 text-brown cursor-pointer"
+                >
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform ${isInstituteOpen ? "rotate-180" : ""
+                      }`}
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 8l4 4 4-4" />
+                  </svg>
+                </button>
+              </div>
+
+              {isInstituteOpen && (
+                <ul
+                  id="hero-college-listbox"
+                  role="listbox"
+                  className="absolute left-0 right-0 top-full z-30 mt-3 max-h-56 overflow-y-auto rounded-2xl border border-beige bg-white p-1.5 shadow-lg"
+                >
+                  {isLoadingPublicInstitutes ? (
+                    <li className="px-3 py-2 text-xs text-brown/70">
+                      Loading colleges...
+                    </li>
+                  ) : filteredInstitutes.length === 0 ? (
+                    <li className="px-3 py-2 text-xs text-brown/70">
+                      {publicInstitutes.length === 0
+                        ? "No colleges found for this city"
+                        : "No matching colleges"}
+                    </li>
+                  ) : (
+                    filteredInstitutes.map((inst) => {
+                      const isSelected = selectedInstituteSlug === inst.slug;
+                      return (
+                        <li
+                          key={inst.id}
+                          role="option"
+                          aria-selected={isSelected}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleSelectInstitute(inst.slug, inst.name)
+                            }
+                            className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer ${isSelected
+                              ? "bg-yellow font-semibold text-black"
+                              : "text-black hover:bg-cream"
+                              }`}
+                          >
+                            {inst.name}
+                          </button>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              )}
             </div>
 
             {/* Submit Button */}
@@ -117,7 +378,6 @@ export default function Hero() {
             </button>
           </form>
         </div>
-
 
         {/* Right Collage */}
         <HeroCollage className="hidden lg:block" />

@@ -2,13 +2,45 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import type { BlogPost } from "@/data/blogs";
+import { useEffect, useState } from "react";
 import Breadcrumb from "../utils/Breadcrumb";
+import Description from "../utils/Description";
 import Heading from "../utils/Heading";
+import RichTextRenderer from "../shared/RichTextRenderer";
+import { useContentStore } from "@/store/useContentStore";
+import { BLOG_CATEGORY_LABELS } from "@/types/blog.types";
 
-export default function BlogDetail({ post }: { post: BlogPost }) {
+function formatBlogDate(dateStr?: string): string {
+  if (!dateStr) return "";
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export default function BlogDetail({ slug }: { slug: string }) {
+  const {
+    publicBlogDetail,
+    isLoadingPublicBlogDetail,
+    publicBlogDetailError,
+    getPublicBlogBySlug,
+  } = useContentStore();
+
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (slug) {
+      void getPublicBlogBySlug(slug);
+    }
+  }, [slug, getPublicBlogBySlug]);
+
+  const post =
+    publicBlogDetail && publicBlogDetail.slug === slug
+      ? publicBlogDetail
+      : null;
 
   async function handleCopyLink() {
     try {
@@ -26,9 +58,66 @@ export default function BlogDetail({ post }: { post: BlogPost }) {
   }
 
   function handleShareX() {
+    if (!post) return;
     const shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(post.title)}`;
     window.open(shareUrl, "_blank", "noopener,noreferrer");
   }
+
+  if (isLoadingPublicBlogDetail && !post) {
+    return (
+      <article className="w-full py-6 sm:py-8 lg:py-12">
+        <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-20 animate-pulse">
+          <div className="space-y-5">
+            <div className="h-4 w-56 rounded bg-beige/70" />
+            <div className="h-6 w-48 rounded-full bg-beige/70" />
+            <div className="h-12 w-3/4 rounded bg-beige/70" />
+            <div className="aspect-[16/8.5] min-h-[220px] w-full rounded-[28px] bg-beige/70" />
+          </div>
+          <div className="space-y-4">
+            <div className="h-4 w-full rounded bg-beige/70" />
+            <div className="h-4 w-5/6 rounded bg-beige/70" />
+            <div className="h-4 w-4/6 rounded bg-beige/70" />
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  if (!post) {
+    return (
+      <section className="w-full py-16 sm:py-24">
+        <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 text-center space-y-4">
+          <Heading firstText="Article not found" />
+          <Description
+            text={
+              publicBlogDetailError ||
+              "The article you are looking for is unavailable or does not exist."
+            }
+            className="mx-auto max-w-md"
+          />
+          <div className="pt-2">
+            <Link
+              href="/blog"
+              className="inline-flex items-center justify-center rounded-full bg-black px-7 py-3 text-sm font-semibold text-yellow transition-colors hover:bg-brown"
+            >
+              Back to all articles
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const categoryLabel =
+    BLOG_CATEGORY_LABELS[post.category] || post.category || "Hive Journal";
+  const dateLabel = formatBlogDate(post.createdAt);
+  const readTimeLabel = post.readDuration
+    ? `${post.readDuration} min read`
+    : "";
+  const metaParts = [dateLabel, readTimeLabel, "By Hive Hostels"].filter(
+    Boolean
+  );
+  const imageUrl = post.image?.url || "";
 
   return (
     <article className="w-full py-6 sm:py-8 lg:py-12">
@@ -38,82 +127,53 @@ export default function BlogDetail({ post }: { post: BlogPost }) {
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },
-              { label: "Blog", href: "/blogs" },
-              { label: post.title },
+              { label: "Blog", href: "/blog" },
+              { label: "Articles" },
             ]}
           />
 
           <div className="flex flex-wrap items-center gap-2.5 text-[12px] sm:text-[14px] text-brown/75">
             <span className="rounded-full bg-cream px-3 py-1 text-[11px] font-bold text-[#8A5A00]">
-              Hive Journal
+              {categoryLabel}
             </span>
-            <span>
-              {post.date} &middot; {post.readTime} &middot; By Hive Hostels
-            </span>
+            <span>{metaParts.join(" · ")}</span>
           </div>
 
-          <Heading
-            firstText={post.title}
-            className="max-w-[60rem]"
-          />
+          <Heading firstText={post.title} className="max-w-[60rem]" />
+
+          {post.subtitle && (
+            <Description text={post.subtitle} className="max-w-[48rem]" />
+          )}
 
           {/* Hero Image */}
-          <div className="relative aspect-[16/8.5] min-h-[220px] w-full overflow-hidden rounded-[28px] bg-beige/40">
-            <Image
-              src={post.image}
-              alt={post.title}
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 1280px"
-            />
-          </div>
+          {imageUrl && (
+            <div className="relative aspect-[16/8.5] min-h-[220px] w-full overflow-hidden rounded-[28px] bg-beige/40">
+              <Image
+                src={imageUrl}
+                alt={post.title}
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 1280px"
+              />
+            </div>
+          )}
         </div>
 
         {/* Body + Sticky Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-[2.2fr_0.8fr] gap-10 lg:gap-40">
           {/* Article Content */}
-          <div className="space-y-6">
-            <p className="text-sm sm:text-base leading-relaxed text-brown">
-              {post.content}
-            </p>
-
-            <div className="space-y-3">
-              <h2 className="font-unbounded text-lg font-bold text-black sm:text-xl">
-                What makes the transition smoother
-              </h2>
-              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-brown sm:text-base">
-                <li>Pick a neighbourhood within walking distance of campus.</li>
-                <li>
-                  Choose all-inclusive living so meals, Wi-Fi and laundry
-                  don&apos;t eat into study time.
-                </li>
-                <li>
-                  Look for shared common spaces where batchmates naturally
-                  connect.
-                </li>
-                <li>
-                  Verify 24/7 security and on-ground support before moving in.
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-3">
-              <h2 className="font-unbounded text-lg font-bold text-black sm:text-xl">
-                Life at Hive Hostels
-              </h2>
-              <p className="text-sm leading-relaxed text-brown sm:text-base">
-                Whether you&apos;re moving to Mumbai, Ahmedabad or Noida,
-                having a dependable base lets you focus on classes, internships
-                and friendships. At Hive Hostels, everything from freshly
-                prepared meals to housekeeping and app-based support is built
-                around student life.
-              </p>
-            </div>
+          <div className="min-w-0 space-y-6">
+            {post.description && (
+              <RichTextRenderer
+                content={post.description}
+                className="text-sm sm:text-base leading-relaxed text-brown!"
+              />
+            )}
 
             <div className="border-t border-beige pt-6">
               <Link
-                href="/blogs"
+                href="/blog"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-black transition-colors hover:text-[#8A5A00]"
               >
                 <span aria-hidden="true">&larr;</span>
@@ -213,7 +273,7 @@ export default function BlogDetail({ post }: { post: BlogPost }) {
                 laundry included.
               </p>
               <Link
-                href="/hostels"
+                href="/hostel-listing"
                 className="mt-2 sm:mt-3 inline-flex items-center justify-center rounded-full bg-yellow px-5 py-2.5 text-xs font-bold text-black transition-opacity hover:opacity-90"
               >
                 Find a hostel

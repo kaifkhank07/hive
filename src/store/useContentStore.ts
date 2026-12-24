@@ -29,6 +29,16 @@ export interface ContentState {
   isLoadingLatestBlogs: boolean;
   latestBlogsError: string | null;
 
+  // Public Blog Detail State
+  publicBlogDetail: SafeBlog | null;
+  isLoadingPublicBlogDetail: boolean;
+  publicBlogDetailError: string | null;
+
+  // Related Blog Module State
+  relatedBlogs: SafeBlog[];
+  isLoadingRelatedBlogs: boolean;
+  relatedBlogsError: string | null;
+
   // Global Mutation State
   isMutating: boolean;
   error: string | null;
@@ -50,8 +60,14 @@ export interface ContentState {
     force?: boolean
   ) => Promise<{ success: boolean; data?: PublicBlogsResult; message?: string }>;
   getPublicBlogBySlug: (
-    slug: string
+    slug: string,
+    force?: boolean
   ) => Promise<{ success: boolean; data?: SafeBlog; message?: string }>;
+  fetchRelatedBlogs: (
+    slug: string,
+    limit?: number,
+    force?: boolean
+  ) => Promise<{ success: boolean; data?: SafeBlog[]; message?: string }>;
   getBlogById: (
     id: string
   ) => Promise<{ success: boolean; data?: SafeBlog; message?: string }>;
@@ -109,6 +125,14 @@ export const useContentStore = create<ContentState>((set, get) => ({
   isLoadingLatestBlogs: false,
   latestBlogsError: null,
 
+  publicBlogDetail: null,
+  isLoadingPublicBlogDetail: false,
+  publicBlogDetailError: null,
+
+  relatedBlogs: [],
+  isLoadingRelatedBlogs: false,
+  relatedBlogsError: null,
+
   isMutating: false,
   error: null,
 
@@ -118,6 +142,8 @@ export const useContentStore = create<ContentState>((set, get) => ({
       blogsError: null,
       publicBlogsError: null,
       latestBlogsError: null,
+      publicBlogDetailError: null,
+      relatedBlogsError: null,
     }),
 
   fetchBlogs: async (params = {}, force = false) => {
@@ -228,16 +254,100 @@ export const useContentStore = create<ContentState>((set, get) => ({
     });
   },
 
-  getPublicBlogBySlug: async (slug: string) => {
-    try {
-      const res = await fetchPublicBlogsApi({ slug, limit: 1 });
-      if (res.success && res.data && res.data.items.length > 0) {
-        return { success: true, data: res.data.items[0] };
-      }
-      return { success: false, message: res.message || "Blog post not found." };
-    } catch {
-      return { success: false, message: "Unable to load blog post." };
+  getPublicBlogBySlug: async (slug: string, force = false) => {
+    const cleanSlug = slug.trim();
+    const key = `public_blog_slug_${cleanSlug}`;
+    if (!force && inFlightRequests.has(key)) {
+      return inFlightRequests.get(key) as Promise<{
+        success: boolean;
+        data?: SafeBlog;
+        message?: string;
+      }>;
     }
+
+    set({
+      isLoadingPublicBlogDetail: true,
+      publicBlogDetailError: null,
+      ...(force || get().publicBlogDetail?.slug !== cleanSlug
+        ? { publicBlogDetail: null }
+        : {}),
+    });
+
+    return getInFlight(key, async () => {
+      try {
+        const res = await apiFetchJson<{ blog: SafeBlog }>(
+          `/api/blogs/${encodeURIComponent(cleanSlug)}`
+        );
+        if (res.success && res.data?.blog) {
+          set({
+            publicBlogDetail: res.data.blog,
+            isLoadingPublicBlogDetail: false,
+            publicBlogDetailError: null,
+          });
+          return { success: true, data: res.data.blog };
+        }
+        const msg = res.message || "Blog post not found.";
+        set({
+          publicBlogDetail: null,
+          isLoadingPublicBlogDetail: false,
+          publicBlogDetailError: msg,
+        });
+        return { success: false, message: msg };
+      } catch {
+        const msg = "Unable to load blog post.";
+        set({
+          publicBlogDetail: null,
+          isLoadingPublicBlogDetail: false,
+          publicBlogDetailError: msg,
+        });
+        return { success: false, message: msg };
+      }
+    });
+  },
+
+  fetchRelatedBlogs: async (slug: string, limit = 3, force = false) => {
+    const cleanSlug = slug.trim();
+    const key = `related_blogs_${cleanSlug}_${limit}`;
+    if (!force && inFlightRequests.has(key)) {
+      return inFlightRequests.get(key) as Promise<{
+        success: boolean;
+        data?: SafeBlog[];
+        message?: string;
+      }>;
+    }
+
+    set({ isLoadingRelatedBlogs: true, relatedBlogsError: null });
+
+    return getInFlight(key, async () => {
+      try {
+        const res = await apiFetchJson<{ items: SafeBlog[] }>(
+          `/api/blogs/${encodeURIComponent(cleanSlug)}/related${buildQueryString({ limit })}`
+        );
+        if (res.success && res.data) {
+          set({
+            relatedBlogs: res.data.items,
+            isLoadingRelatedBlogs: false,
+            relatedBlogsError: null,
+          });
+          return { success: true, data: res.data.items };
+        }
+        const msg = res.message || "Failed to load related blogs.";
+        set({
+          relatedBlogs: [],
+          isLoadingRelatedBlogs: false,
+          relatedBlogsError: msg,
+        });
+        return { success: false, message: msg };
+      } catch {
+        const msg = "Unable to load related blogs right now.";
+        set({
+          relatedBlogs: [],
+          isLoadingRelatedBlogs: false,
+          relatedBlogsError: msg,
+        });
+        return { success: false, message: msg };
+      }
+    });
   },
 
   getBlogById: async (id: string) => {

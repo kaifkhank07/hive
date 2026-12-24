@@ -132,6 +132,37 @@ const objectIdArraySchema = z
   .default([])
   .transform((val) => Array.from(new Set(val)));
 
+const hostelInstituteItemSchema = z.union([
+  objectIdSchema.transform((id) => ({
+    institute: id,
+    distance: undefined as string | undefined,
+  })),
+  z
+    .object({
+      institute: objectIdSchema,
+      distance: z
+        .string()
+        .trim()
+        .max(100, { message: "Distance cannot exceed 100 characters." })
+        .optional()
+        .transform((val) => (val && val.length > 0 ? val : undefined)),
+    })
+    .strict(),
+]);
+
+const hostelInstituteArraySchema = z
+  .array(hostelInstituteItemSchema)
+  .optional()
+  .default([])
+  .transform((items) => {
+    const seen = new Set<string>();
+    return items.filter((item) => {
+      if (seen.has(item.institute)) return false;
+      seen.add(item.institute);
+      return true;
+    });
+  });
+
 export const createHostelSchema = z
   .object({
     title: z
@@ -161,7 +192,7 @@ export const createHostelSchema = z
     occupancy: objectIdArraySchema,
     room: objectIdArraySchema,
     services: objectIdArraySchema,
-    institute: objectIdArraySchema,
+    institute: hostelInstituteArraySchema,
     rating: hostelRatingSchema
       .optional()
       .default(() => ({ star: 0, userCount: 0 })),
@@ -200,8 +231,15 @@ export const updateHostelSchema = z
       .transform((val) => Array.from(new Set(val)))
       .optional(),
     institute: z
-      .array(objectIdSchema)
-      .transform((val) => Array.from(new Set(val)))
+      .array(hostelInstituteItemSchema)
+      .transform((items) => {
+        const seen = new Set<string>();
+        return items.filter((item) => {
+          if (seen.has(item.institute)) return false;
+          seen.add(item.institute);
+          return true;
+        });
+      })
       .optional(),
     rating: updateHostelRatingSchema.optional(),
     description: z.string().trim().min(1).optional(),

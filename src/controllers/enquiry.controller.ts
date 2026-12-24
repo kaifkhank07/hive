@@ -14,6 +14,10 @@ import type {
   SafeEnquiry,
   PaginatedEnquiriesResult,
 } from "@/types/enquiry.types";
+import { createLogger } from "@/lib/logger";
+import { sendEnquiryToTeleCRM } from "@/services/telecrm.service";
+
+const logger = createLogger("EnquiryController");
 const handleError = createErrorHandler(
   "EnquiryController",
   "Duplicate enquiry record."
@@ -167,6 +171,23 @@ export async function createPublic(request: NextRequest): Promise<NextResponse> 
     };
 
     const enquiry = await createEnquiryDoc(publicPayload);
+
+    void sendEnquiryToTeleCRM({
+      name: enquiry.name,
+      number: enquiry.number,
+      email: enquiry.email,
+      hostelCity: enquiry.hostelCity,
+      gender: enquiry.gender,
+      message: enquiry.message,
+      status: enquiry.status,
+      source: "Website Enquiry",
+    }).catch((err) => {
+      logger.warn("Non-blocking TeleCRM enquiry sync failed", {
+        operation,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    });
+
     return apiSuccess({ enquiry }, "Your enquiry has been submitted successfully.", 201);
   } catch (error) {
     return handleError(error, operation);

@@ -401,7 +401,8 @@ export default function HostelDetails({
               </span>
               {hostel.institute && hostel.institute.length > 0 ? (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  {hostel.institute.map((inst, idx) => {
+                  {hostel.institute.map((entry, idx) => {
+                    const inst = entry.institute;
                     const name =
                       typeof inst === "object" && inst !== null
                         ? (inst as SafeInstitute).name
@@ -409,9 +410,14 @@ export default function HostelDetails({
                     return (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800"
+                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
                       >
-                        {name}
+                        <span>{name}</span>
+                        {entry.distance ? (
+                          <span className="text-[11px] font-medium text-slate-500">
+                            ({entry.distance})
+                          </span>
+                        ) : null}
                       </span>
                     );
                   })}

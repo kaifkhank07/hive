@@ -49,6 +49,16 @@ export interface SafeHostelLocation {
   latitude?: number;
 }
 
+export interface IHostelInstituteInput {
+  institute: string;
+  distance?: string;
+}
+
+export interface SafeHostelInstitute {
+  institute: string | SafeInstitute;
+  distance?: string;
+}
+
 export interface SafeHostel {
   id: string;
   _id?: string;
@@ -64,7 +74,7 @@ export interface SafeHostel {
   occupancy: (string | SafeOccupancy)[];
   room: (string | SafeRoom)[];
   services: (string | SafeService)[];
-  institute: (string | SafeInstitute)[];
+  institute: SafeHostelInstitute[];
   rating: IHostelRating;
   description: string;
   location: SafeHostelLocation;
@@ -87,7 +97,7 @@ export interface CreateHostelInput {
   occupancy?: string[];
   room?: string[];
   services?: string[];
-  institute?: string[];
+  institute?: IHostelInstituteInput[];
   rating?: IHostelRating;
   description: string;
   location: IHostelLocation;
@@ -108,7 +118,7 @@ export interface UpdateHostelInput {
   occupancy?: string[];
   room?: string[];
   services?: string[];
-  institute?: string[];
+  institute?: IHostelInstituteInput[];
   rating?: Partial<IHostelRating>;
   description?: string;
   location?: Partial<IHostelLocation>;

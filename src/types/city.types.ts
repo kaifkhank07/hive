@@ -50,6 +50,11 @@ export interface PaginatedCitiesResult {
   pagination: PaginationMeta;
 }
 
+export interface PublicCityHostel {
+  name: string;
+  slug: string;
+}
+
 export interface PublicCity {
   id: string;
   name: string;
@@ -58,6 +63,7 @@ export interface PublicCity {
   country: string;
   image?: IFileOption;
   hostelCount: number;
+  hostels: PublicCityHostel[];
 }
 
 export interface PublicCityQueryParams {

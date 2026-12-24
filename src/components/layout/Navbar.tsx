@@ -9,13 +9,13 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const navLinks = [
-  { label: "About", href: "/about" },
-  { label: "Hostels", href: "/hostels" },
-  { label: "Institutes", href: "/institutes" },
+  { label: "About", href: "/about-us" },
+  { label: "Hostels", href: "/hostel-listing" },
+  { label: "Institutes", href: "/institute-listing" },
   { label: "Hive Connect", href: "/hive-connect" },
-  { label: "Partner", href: "/partner" },
-  { label: "Careers", href: "/careers" },
-  { label: "Blog", href: "/blogs" },
+  { label: "Partner", href: "/partner-with-us" },
+  { label: "Careers", href: "/career" },
+  { label: "Blog", href: "/blog" },
 ];
 
 export default function Navbar() {
@@ -25,7 +25,9 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    pathname === href ||
+    pathname.startsWith(`${href}/`) ||
+    (href === "/hostel-listing" && pathname.startsWith("/hostel-detail/"));
 
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -210,7 +212,7 @@ export default function Navbar() {
             Refer &amp; earn
           </Link>
           <Link
-            href="/contact"
+            href="/contact-us"
             className="whitespace-nowrap rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black transition-colors hover:bg-cream"
           >
             Contact Us
@@ -301,7 +303,7 @@ export default function Navbar() {
             </Link>
             <div className="flex flex-wrap gap-2.5">
               <Link
-                href="/contact"
+                href="/contact-us"
                 onClick={closeMenu}
                 className="flex-1 rounded-full bg-white px-5 py-2.5 text-center text-sm font-medium text-black transition-colors hover:bg-cream"
               >

@@ -28,6 +28,21 @@ export interface HostelState {
   isLoadingPublicHostels: boolean;
   publicHostelsError: string | null;
 
+  // Latest Hostel Module State (Limit 6)
+  latestHostels: SafeHostel[];
+  isLoadingLatestHostels: boolean;
+  latestHostelsError: string | null;
+
+  // Public Hostel Detail State
+  publicHostelDetail: SafeHostel | null;
+  isLoadingPublicHostelDetail: boolean;
+  publicHostelDetailError: string | null;
+
+  // Related Hostel Module State
+  relatedHostels: SafeHostel[];
+  isLoadingRelatedHostels: boolean;
+  relatedHostelsError: string | null;
+
   // Global Mutation State
   isMutating: boolean;
   error: string | null;
@@ -56,6 +71,19 @@ export interface HostelState {
     params?: Partial<PublicHostelQueryParams>,
     force?: boolean
   ) => Promise<{ success: boolean; data?: PublicHostelsResult; message?: string }>;
+  fetchLatestHostels: (
+    params?: Partial<PublicHostelQueryParams>,
+    force?: boolean
+  ) => Promise<{ success: boolean; data?: PublicHostelsResult; message?: string }>;
+  getPublicHostelBySlug: (
+    slug: string,
+    force?: boolean
+  ) => Promise<{ success: boolean; data?: SafeHostel; message?: string }>;
+  fetchRelatedHostels: (
+    slug: string,
+    limit?: number,
+    force?: boolean
+  ) => Promise<{ success: boolean; data?: SafeHostel[]; message?: string }>;
 }
 
 const inFlightRequests = new Map<string, Promise<unknown>>();
@@ -84,6 +112,21 @@ export const useHostelStore = create<HostelState>((set, get) => ({
   publicHostelsMeta: null,
   isLoadingPublicHostels: false,
   publicHostelsError: null,
+
+  // Latest Hostel Module State (Limit 6)
+  latestHostels: [],
+  isLoadingLatestHostels: false,
+  latestHostelsError: null,
+
+  // Public Hostel Detail State
+  publicHostelDetail: null,
+  isLoadingPublicHostelDetail: false,
+  publicHostelDetailError: null,
+
+  // Related Hostel Module State
+  relatedHostels: [],
+  isLoadingRelatedHostels: false,
+  relatedHostelsError: null,
 
   // Global Mutation State
   isMutating: false,
@@ -169,6 +212,141 @@ export const useHostelStore = create<HostelState>((set, get) => ({
       } catch {
         const msg = "Unable to load public hostels right now.";
         set({ isLoadingPublicHostels: false, publicHostelsError: msg });
+        return { success: false, message: msg };
+      }
+    });
+  },
+
+  fetchLatestHostels: async (params = { limit: 6 }, force = false) => {
+    const mergedParams: Partial<PublicHostelQueryParams> = {
+      ...params,
+      limit: Math.min(6, Math.max(1, params.limit ?? 6)),
+    };
+    const key = `latest_hostels_${JSON.stringify(mergedParams)}`;
+    if (!force && inFlightRequests.has(key)) {
+      return inFlightRequests.get(key) as Promise<{
+        success: boolean;
+        data?: PublicHostelsResult;
+        message?: string;
+      }>;
+    }
+
+    set({ isLoadingLatestHostels: true, latestHostelsError: null });
+
+    return getInFlight(key, async () => {
+      try {
+        const res = await apiFetchJson<PublicHostelsResult>(
+          `/api/hostels${buildQueryString(mergedParams as Record<string, unknown>)}`
+        );
+        if (res.success && res.data) {
+          set({
+            latestHostels: res.data.items.slice(0, 6),
+            isLoadingLatestHostels: false,
+          });
+          return { success: true, data: res.data };
+        }
+        const msg = res.message || "Failed to load latest hostels.";
+        set({ isLoadingLatestHostels: false, latestHostelsError: msg });
+        return { success: false, message: msg };
+      } catch {
+        const msg = "Unable to load latest hostels right now.";
+        set({ isLoadingLatestHostels: false, latestHostelsError: msg });
+        return { success: false, message: msg };
+      }
+    });
+  },
+
+  getPublicHostelBySlug: async (slug: string, force = false) => {
+    const cleanSlug = slug.trim();
+    const key = `public_hostel_slug_${cleanSlug}`;
+    if (!force && inFlightRequests.has(key)) {
+      return inFlightRequests.get(key) as Promise<{
+        success: boolean;
+        data?: SafeHostel;
+        message?: string;
+      }>;
+    }
+
+    set({
+      isLoadingPublicHostelDetail: true,
+      publicHostelDetailError: null,
+      ...(force || get().publicHostelDetail?.slug !== cleanSlug
+        ? { publicHostelDetail: null }
+        : {}),
+    });
+
+    return getInFlight(key, async () => {
+      try {
+        const res = await apiFetchJson<{ hostel: SafeHostel }>(
+          `/api/hostels/${encodeURIComponent(cleanSlug)}`
+        );
+        if (res.success && res.data?.hostel) {
+          set({
+            publicHostelDetail: res.data.hostel,
+            isLoadingPublicHostelDetail: false,
+            publicHostelDetailError: null,
+          });
+          return { success: true, data: res.data.hostel };
+        }
+        const msg = res.message || "Hostel not found.";
+        set({
+          publicHostelDetail: null,
+          isLoadingPublicHostelDetail: false,
+          publicHostelDetailError: msg,
+        });
+        return { success: false, message: msg };
+      } catch {
+        const msg = "Unable to load hostel details right now.";
+        set({
+          publicHostelDetail: null,
+          isLoadingPublicHostelDetail: false,
+          publicHostelDetailError: msg,
+        });
+        return { success: false, message: msg };
+      }
+    });
+  },
+
+  fetchRelatedHostels: async (slug: string, limit = 3, force = false) => {
+    const cleanSlug = slug.trim();
+    const key = `related_hostels_${cleanSlug}_${limit}`;
+    if (!force && inFlightRequests.has(key)) {
+      return inFlightRequests.get(key) as Promise<{
+        success: boolean;
+        data?: SafeHostel[];
+        message?: string;
+      }>;
+    }
+
+    set({ isLoadingRelatedHostels: true, relatedHostelsError: null });
+
+    return getInFlight(key, async () => {
+      try {
+        const res = await apiFetchJson<{ items: SafeHostel[] }>(
+          `/api/hostels/${encodeURIComponent(cleanSlug)}/related${buildQueryString({ limit })}`
+        );
+        if (res.success && res.data) {
+          set({
+            relatedHostels: res.data.items,
+            isLoadingRelatedHostels: false,
+            relatedHostelsError: null,
+          });
+          return { success: true, data: res.data.items };
+        }
+        const msg = res.message || "Failed to load related hostels.";
+        set({
+          relatedHostels: [],
+          isLoadingRelatedHostels: false,
+          relatedHostelsError: msg,
+        });
+        return { success: false, message: msg };
+      } catch {
+        const msg = "Unable to load related hostels right now.";
+        set({
+          relatedHostels: [],
+          isLoadingRelatedHostels: false,
+          relatedHostelsError: msg,
+        });
         return { success: false, message: msg };
       }
     });

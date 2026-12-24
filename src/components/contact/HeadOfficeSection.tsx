@@ -1,3 +1,4 @@
+import { info_data } from "@/data/info";
 import Link from "next/link";
 
 export default function HeadOfficeSection() {
@@ -23,12 +24,12 @@ export default function HeadOfficeSection() {
                 Head office
               </h2>
               <p className="text-[15px] sm:text-[17px] leading-relaxed text-white/75 max-w-[28rem]">
-                1001, 1002, Sapphire Plaza, Dadabhai Rd, Pond Gaothan, Navpada, Kamala Nagar, Vile Parle West, Mumbai, Maharashtra 400056
+                {info_data.address}
               </p>
             </div>
 
             <Link
-              href="https://maps.google.com/?q=Sapphire+Plaza+Dadabhai+Rd+Vile+Parle+West+Mumbai+400056"
+              href={info_data.location}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-fit items-center justify-center rounded-full bg-yellow px-6 py-2.5 text-[14px] font-bold text-black transition-opacity hover:opacity-90 sm:text-[16px]"
@@ -41,7 +42,7 @@ export default function HeadOfficeSection() {
           <div className="h-[280px] w-full overflow-hidden bg-beige/40 sm:h-[340px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
             <iframe
               title="Colstay Limited - AURUS | HIVE"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.0391859310844!2d72.8387122749782!3d19.1059367821048!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c992cb87ff35%3A0xe1fecacd1aea46b9!2sColstay%20Limited%20-%20AURUS%20%7C%20HIVE!5e0!3m2!1sen!2sin!4v1797588911417!5m2!1sen!2sin"
+              src={info_data.map}
               width="100%"
               height="100%"
               className="block h-full w-full border-0"

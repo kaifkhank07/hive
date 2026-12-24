@@ -16,8 +16,8 @@ export default function AboutPage() {
             <GeneralCta
                 text="Want to build the hive with us?"
                 buttons={[
-                    { type: "link", label: "See open roles", href: "/careers" },
-                    { type: "link", label: "Partner with us", href: "#" },
+                    { type: "link", label: "See open roles", href: "/career" },
+                    { type: "link", label: "Partner with us", href: "/partner-with-us" },
                 ]}
             />
         </main>

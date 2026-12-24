@@ -16,6 +16,7 @@ import type {
   SafeCity,
   PaginatedCitiesResult,
   PublicCity,
+  PublicCityHostel,
 } from "@/types/city.types";
 import { createLogger } from "@/lib/logger";
 import { safeDeleteS3File, uploadS3File, parseRequestBody } from "@/lib/s3";
@@ -42,18 +43,18 @@ export function formatSafeCity(doc: ICityDocument): SafeCity {
     image:
       doc.image && doc.image.publickey
         ? {
-            url: doc.image.url || getMediaUrl(doc.image.publickey) || "",
-            publickey: doc.image.publickey,
-          }
+          url: doc.image.url || getMediaUrl(doc.image.publickey) || "",
+          publickey: doc.image.publickey,
+        }
         : undefined,
     sortOrder: doc.sortOrder ?? 0,
     isActive: doc.isActive ?? true,
     metadata: doc.metadata
       ? {
-          title: doc.metadata.title,
-          description: doc.metadata.description,
-          keywords: doc.metadata.keywords,
-        }
+        title: doc.metadata.title,
+        description: doc.metadata.description,
+        keywords: doc.metadata.keywords,
+      }
       : undefined,
     createdAt: doc.createdAt
       ? doc.createdAt.toISOString()
@@ -339,21 +340,47 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
       .limit(limit)
       .exec();
 
-    const items: PublicCity[] = docs.map((doc) => ({
-      id: doc._id.toString(),
-      name: doc.city,
-      slug: doc.slug,
-      state: doc.state,
-      country: doc.country,
-      image:
-        doc.image && doc.image.publickey
-          ? {
+    const cityIds = docs.map((doc) => doc._id);
+    const activeHostels =
+      cityIds.length > 0
+        ? await Hostel.find({
+          isActive: true,
+          "location.city": { $in: cityIds },
+        })
+          .select("title slug location.city")
+          .sort({ title: 1 })
+          .lean()
+          .exec()
+        : [];
+
+    const hostelsByCity = new Map<string, PublicCityHostel[]>();
+    for (const hostel of activeHostels) {
+      const cityKey = hostel.location?.city?.toString();
+      if (!cityKey) continue;
+      const list = hostelsByCity.get(cityKey) ?? [];
+      list.push({ name: hostel.title, slug: hostel.slug });
+      hostelsByCity.set(cityKey, list);
+    }
+
+    const items: PublicCity[] = docs.map((doc) => {
+      const cityHostels = hostelsByCity.get(doc._id.toString()) ?? [];
+      return {
+        id: doc._id.toString(),
+        name: doc.city,
+        slug: doc.slug,
+        state: doc.state,
+        country: doc.country,
+        image:
+          doc.image && doc.image.publickey
+            ? {
               url: doc.image.url || getMediaUrl(doc.image.publickey) || "",
               publickey: doc.image.publickey,
             }
-          : undefined,
-      hostelCount: 0,
-    }));
+            : undefined,
+        hostelCount: cityHostels.length,
+        hostels: cityHostels,
+      };
+    });
 
     return apiSuccess({ items }, "Public cities retrieved successfully.");
   } catch (error) {

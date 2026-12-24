@@ -466,3 +466,91 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
     return handleError(error, operation);
   }
 }
+
+/**
+ * GET /api/blogs/[slug]
+ */
+export async function getPublicBySlug(
+  _request: NextRequest,
+  context: { params: Promise<{ slug: string }> | { slug: string } }
+): Promise<NextResponse> {
+  const operation = "getPublicBySlug";
+  try {
+    const resolved = await Promise.resolve(context.params);
+    const slug = decodeURIComponent(resolved.slug || "").trim().toLowerCase();
+    if (!slug) {
+      throw new AppError("Blog slug is required.", 400);
+    }
+
+    await connectToDatabase();
+
+    const blog = await Blog.findOne({ slug, isActive: true }).exec();
+    if (!blog) {
+      throw new AppError("Blog post not found.", 404);
+    }
+
+    return apiSuccess(
+      { blog: formatSafeBlog(blog) },
+      "Blog retrieved successfully."
+    );
+  } catch (error) {
+    return handleError(error, operation);
+  }
+}
+
+/**
+ * GET /api/blogs/[slug]/related
+ */
+export async function listRelatedPublic(
+  request: NextRequest,
+  context: { params: Promise<{ slug: string }> | { slug: string } }
+): Promise<NextResponse> {
+  const operation = "listRelatedPublic";
+  try {
+    const resolved = await Promise.resolve(context.params);
+    const slug = decodeURIComponent(resolved.slug || "").trim().toLowerCase();
+    if (!slug) {
+      throw new AppError("Blog slug is required.", 400);
+    }
+
+    const limit = Math.min(
+      12,
+      Math.max(1, parseInt(request.nextUrl.searchParams.get("limit") || "3", 10) || 3)
+    );
+
+    await connectToDatabase();
+
+    const current = await Blog.findOne({ slug, isActive: true }).exec();
+    if (!current) {
+      throw new AppError("Blog post not found.", 404);
+    }
+
+    const sameCategoryDocs = await Blog.find({
+      _id: { $ne: current._id },
+      isActive: true,
+      category: current.category,
+    })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .exec();
+
+    const remaining = limit - sameCategoryDocs.length;
+    let fallbackDocs: typeof sameCategoryDocs = [];
+    if (remaining > 0) {
+      const excludedIds = [current._id, ...sameCategoryDocs.map((d) => d._id)];
+      fallbackDocs = await Blog.find({
+        _id: { $nin: excludedIds },
+        isActive: true,
+      })
+        .sort({ createdAt: -1 })
+        .limit(remaining)
+        .exec();
+    }
+
+    const items = [...sameCategoryDocs, ...fallbackDocs].map(formatSafeBlog);
+
+    return apiSuccess({ items }, "Related blogs retrieved successfully.");
+  } catch (error) {
+    return handleError(error, operation);
+  }
+}

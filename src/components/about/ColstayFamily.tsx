@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Heading from "../utils/Heading";
 import { useAssets } from "@/data/assets";
+import { info_data } from "@/data/info";
 
 interface BrandType {
   image: string;
@@ -56,7 +57,8 @@ export default function ColstayFamily() {
 
           {/* Aurus Card */}
           <Link
-            href="#aurus"
+            href={info_data.family?.[0].href || "#"}
+            target="_blank"
             className="group flex min-h-[210px] flex-col justify-between rounded-3xl border border-beige/70 bg-white p-6 text-black transition-transform duration-200 hover:-translate-y-1 sm:min-h-[230px] sm:p-8"
           >
             <div className="flex h-9 items-center">

@@ -7,7 +7,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { AppError } from "@/lib/api-response";
 import { createLogger } from "@/lib/logger";
-import { getMediaUrl } from "@/lib/media";
+import { getMediaUrl, getS3BucketName } from "@/lib/media";
 import connectToDatabase from "@/lib/mongodb";
 import { Blog } from "@/models/blog.model";
 import { City } from "@/models/city.model";
@@ -40,7 +40,7 @@ let cachedS3Client: S3Client | null = null;
 
 function getS3Config(): S3Config {
   const region = process.env.AWS_REGION;
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = getS3BucketName();
   const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
   const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
 
@@ -164,7 +164,13 @@ export function generateS3Key(
   folder: string,
   extension: string
 ): string {
-  const sanitizedFolder = folder.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  const sanitizedFolder =
+    folder
+      .toLowerCase()
+      .split("/")
+      .map((segment) => segment.replace(/[^a-z0-9_-]/g, ""))
+      .filter(Boolean)
+      .join("/") || "general";
   const prefix = category === "image" ? "images" : "pdfs";
   const uniqueId = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}`;
   const cleanExt = extension.replace(/^\.+/, "");

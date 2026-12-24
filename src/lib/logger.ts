@@ -22,7 +22,7 @@ function getActiveLogLevel(): LogLevel {
     return envLevel;
   }
 
-  return process.env.NODE_ENV === "production" ? "info" : "debug";
+  return process.env.APP_ENV === "production" ? "info" : "debug";
 }
 
 function sanitizeValue(value: unknown, seen = new WeakSet()): unknown {
@@ -141,7 +141,7 @@ export function createLogger(moduleName: string): Logger {
       const sanitizedMeta = hasMeta ? sanitizeValue(meta) : undefined;
       const serializedErr = serializeError(errorData);
 
-      if (process.env.NODE_ENV === "production") {
+      if (process.env.APP_ENV === "production") {
         const jsonPayload = {
           timestamp,
           level: level.toUpperCase(),

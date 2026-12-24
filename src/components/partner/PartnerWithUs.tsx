@@ -1,11 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { useAssets } from "@/data/assets";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
+import { useMasterStore } from "@/store/useMasterStore";
+import { useLeadStore } from "@/store/useLeadStore";
 
 type PartnerKey = "universities" | "landlords" | "vendors";
 
@@ -119,24 +122,115 @@ const partnerTracks: PartnerTrack[] = [
   },
 ];
 
-const cities = ["Mumbai", "Ahmedabad", "Noida", "Pune", "Jalandhar"];
+const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
 
 export default function PartnerWithUs() {
   const assets = useAssets();
+  const { publicCities, fetchPublicCities } = useMasterStore();
+  const { createPublicEnquiry } = useLeadStore();
+
   const [selectedKey, setSelectedKey] = useState<PartnerKey>("universities");
-  const [name, setName] = useState("");
-  const [org, setOrg] = useState("");
-  const [city, setCity] = useState("Mumbai");
-  const [phone, setPhone] = useState("");
-  const [notes, setNotes] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [email, setEmail] = useState("");
+  const [hostelCity, setHostelCity] = useState("");
+  const [gender, setGender] = useState<"" | "Girls" | "Boys">("");
+  const [agreed, setAgreed] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (publicCities.length === 0) {
+      void fetchPublicCities();
+    }
+  }, [fetchPublicCities, publicCities.length]);
+
+  const cityOptions = useMemo(() => {
+    if (publicCities && publicCities.length > 0) {
+      return publicCities
+        .map((c) => c.name)
+        .filter((n): n is string => Boolean(n));
+    }
+    return FALLBACK_CITIES;
+  }, [publicCities]);
 
   const activeTrack =
     partnerTracks.find((item) => item.key === selectedKey) ?? partnerTracks[0];
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitted(false);
+
+    if (!fullName.trim()) {
+      setFormError("Please enter your name.");
+      return;
+    }
+
+    const phoneTrimmed = mobileNumber.trim();
+    if (!phoneTrimmed) {
+      setFormError("Please enter your mobile number.");
+      return;
+    }
+
+    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
+    if (!phoneRegex.test(phoneTrimmed)) {
+      setFormError(
+        phoneTrimmed.length < 7
+          ? "Phone number must be at least 7 characters."
+          : "Phone number contains invalid characters. Please enter numbers only."
+      );
+      return;
+    }
+
+    if (!hostelCity.trim()) {
+      setFormError("Please select a hostel city.");
+      return;
+    }
+
+    if (!gender) {
+      setFormError("Please select gender (Girls or Boys).");
+      return;
+    }
+
+    if (!agreed) {
+      setFormError("Please agree to the terms and privacy policy.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormError(null);
+
+    try {
+      const res = await createPublicEnquiry({
+        name: fullName.trim(),
+        number: phoneTrimmed,
+        email: email.trim() || undefined,
+        hostelCity: hostelCity.trim(),
+        gender: gender === "Girls" ? "female" : "male",
+        message: `Partner Enquiry: ${activeTrack.label}`,
+      });
+
+      if (!res.success) {
+        setFormError(
+          res.message || "Unable to submit your enquiry. Please try again."
+        );
+        return;
+      }
+
+      setFullName("");
+      setMobileNumber("");
+      setEmail("");
+      setHostelCity("");
+      setGender("");
+      setAgreed(false);
+      setSubmitted(true);
+    } catch {
+      setFormError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -250,40 +344,69 @@ export default function PartnerWithUs() {
                 {activeTrack.formTitle}
               </h3>
 
+              {formError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                >
+                  {formError}
+                </p>
+              )}
+
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
                   <label
-                    htmlFor="partner-name"
+                    htmlFor="partner-fullName"
                     className="block text-[12px] font-semibold text-black"
                   >
-                    Your name
+                    Full Name <span className="text-black">*</span>
                   </label>
                   <input
-                    id="partner-name"
+                    id="partner-fullName"
                     type="text"
                     required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Full name"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="Your full name"
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
                   />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="partner-org"
+                    htmlFor="partner-mobileNumber"
                     className="block text-[12px] font-semibold text-black"
                   >
-                    {activeTrack.orgLabel}
+                    Mobile Number <span className="text-black">*</span>
                   </label>
                   <input
-                    id="partner-org"
-                    type="text"
+                    id="partner-mobileNumber"
+                    type="tel"
                     required
-                    value={org}
-                    onChange={(e) => setOrg(e.target.value)}
-                    placeholder={activeTrack.orgPlaceholder}
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
+                    value={mobileNumber}
+                    onChange={(e) => setMobileNumber(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="+91"
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="partner-email"
+                    className="block text-[12px] font-semibold text-black"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="partner-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="you@example.com"
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
                   />
                 </div>
 
@@ -292,15 +415,18 @@ export default function PartnerWithUs() {
                     htmlFor="partner-city"
                     className="block text-[12px] font-semibold text-black"
                   >
-                    City
+                    Hostel City <span className="text-black">*</span>
                   </label>
                   <select
                     id="partner-city"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
+                    required
+                    value={hostelCity}
+                    onChange={(e) => setHostelCity(e.target.value)}
+                    disabled={isSubmitting}
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
                   >
-                    {cities.map((item) => (
+                    <option value="">Select Hostel City</option>
+                    {cityOptions.map((item) => (
                       <option key={item} value={item}>
                         {item}
                       </option>
@@ -310,50 +436,67 @@ export default function PartnerWithUs() {
 
                 <div>
                   <label
-                    htmlFor="partner-phone"
+                    htmlFor="partner-gender"
                     className="block text-[12px] font-semibold text-black"
                   >
-                    Phone
+                    Gender<span className="text-black">*</span>
                   </label>
-                  <input
-                    id="partner-phone"
-                    type="tel"
+                  <select
+                    id="partner-gender"
                     required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
-                  />
+                    value={gender}
+                    onChange={(e) =>
+                      setGender(e.target.value as "Girls" | "Boys")
+                    }
+                    disabled={isSubmitting}
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                  >
+                    <option value="">Select Girls or Boys</option>
+                    <option value="Girls">Girls</option>
+                    <option value="Boys">Boys</option>
+                  </select>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="partner-notes"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Anything we should know?
-                  </label>
-                  <textarea
-                    id="partner-notes"
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share a quick note"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
+                <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-brown">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    disabled={isSubmitting}
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-black"
                   />
-                </div>
+                  <span>
+                    I agree to the{" "}
+                    <Link
+                      href="/terms-and-condition"
+                      className="font-medium text-black underline underline-offset-2"
+                    >
+                      terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/policy"
+                      className="font-medium text-black underline underline-offset-2"
+                    >
+                      privacy policy
+                    </Link>
+                    , and to be contacted by Hive Hostels.
+                  </span>
+                </label>
 
                 <button
                   type="submit"
-                  className="w-full cursor-pointer rounded-full bg-black py-3 text-[12px] font-semibold text-yellow transition-colors hover:bg-brown"
+                  disabled={isSubmitting || !agreed}
+                  className="w-full cursor-pointer rounded-full bg-black py-3 text-[12px] font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Send &mdash; we&apos;ll call within 48 hours
+                  {isSubmitting ? "Sending..." : "Send - we'll call within 48 hours"}
                 </button>
 
                 {submitted && (
                   <p className="rounded-2xl bg-cream px-4 py-2.5 text-center text-[12px] font-medium text-black">
-                    Thanks! Our partnerships team will reach out within 48
-                    hours.
+                    Enquiry received! Our Hive Hostels team will reach out to
+                    you shortly.
                   </p>
                 )}
               </form>

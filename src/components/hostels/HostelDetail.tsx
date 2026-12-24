@@ -2,430 +2,740 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import type { HostelItem } from "@/data/hostels";
+import { useEffect, useMemo, useState } from "react";
 import Breadcrumb from "../utils/Breadcrumb";
 import Description from "../utils/Description";
 import Heading from "../utils/Heading";
 import HostelGalleryModal from "./HostelGalleryModal";
+import RichTextRenderer from "../shared/RichTextRenderer";
+import { info_data } from "@/data/info";
+import { useHostelStore } from "@/store/useHostelStore";
+import { useMasterStore } from "@/store/useMasterStore";
+import { useLeadStore } from "@/store/useLeadStore";
+import type { SafeHostel, TenantType } from "@/types/hostel.types";
 
-const allAmenities = [
-  "High-speed Wi-Fi",
-  "Housekeeping",
-  "Laundry",
-  "Vending machine",
-  "Meals included",
-  "Work station",
-  "CCTV 24x7",
-  "Warden on call",
-  "Rooftop dining",
-  "Gym",
-  "Entertainment area",
-  "Biometric security",
-  "Air conditioning",
-];
+const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
 
-const roomFeatures = [
-  "Hot water",
-  "Furnished beds",
-  "Ceiling fan",
-  "Sliding window",
-  "Clean bathroom",
-  "Study table/chair",
-  "Spacious cupboard",
-];
+function formatTenantLabel(tenantType?: TenantType): string {
+  if (tenantType === "girls") return "Girls";
+  if (tenantType === "boys") return "Boys";
+  if (tenantType === "co-ed") return "Co-Ed";
+  return "";
+}
 
-const popularColleges = [
-  "St. Xavier's College Mumbai",
-  "HR College of Commerce",
-  "Raheja School of Architecture",
-  "Jai Hind College",
-  "Government Law College",
-  "Sydenham College",
-  "Wilson College",
-  "Sophia College",
-  "Mukesh Patel College",
-  "NM College",
-  "UPG College",
-  "Mithibai College",
-  "KC College",
-  "ISME",
-  "IED",
-];
+function getCityInfo(hostel: SafeHostel): { name: string; slug: string } {
+  const rawCity = hostel.location?.city;
+  if (rawCity && typeof rawCity === "object" && "city" in rawCity) {
+    return { name: rawCity.city, slug: rawCity.slug || "" };
+  }
+  return { name: "", slug: "" };
+}
 
-const faqs = [
-  {
-    question: "What's included in the rent?",
-    answer:
-      "Your monthly rent covers your furnished bed and cupboard, daily home-style meals, high-speed Wi-Fi, laundry, regular housekeeping, and access to common spaces and the gym.",
-  },
-  {
-    question: "Can I reserve a bed before visiting?",
-    answer:
-      "Yes, you can schedule a physical or video tour first, or hold a bed with a refundable booking token while finalizing your college admission.",
-  },
-  {
-    question: "How do I pay rent and deposit?",
-    answer:
-      "All rent and security deposit payments are handled digitally through the Hive Hostels app with instant downloadable receipts.",
-  },
-  {
-    question: "House rules and contract terms",
-    answer:
-      "We keep house rules simple and student-friendly: 24/7 biometric access, quiet hours during exams, and transparent academic-year agreements.",
-  },
-];
+function getLocalityNames(hostel: SafeHostel): string[] {
+  const rawLocality = hostel.location?.locality;
+  if (Array.isArray(rawLocality)) {
+    return rawLocality
+      .map((loc) =>
+        loc && typeof loc === "object" && "name" in loc ? loc.name : ""
+      )
+      .filter(Boolean);
+  }
+  if (rawLocality && typeof rawLocality === "object" && "name" in rawLocality) {
+    return rawLocality.name ? [rawLocality.name] : [];
+  }
+  return [];
+}
 
-export default function HostelDetail({ hostel }: { hostel: HostelItem }) {
+interface NamedImageItem {
+  name: string;
+  imageUrl?: string;
+}
+
+function getNamedItemsWithImage(
+  items:
+    | (string | { name?: string; image?: { url?: string } })[]
+    | undefined
+): NamedImageItem[] {
+  if (!Array.isArray(items)) return [];
+  const result: NamedImageItem[] = [];
+  for (const item of items) {
+    if (item && typeof item === "object" && "name" in item && item.name) {
+      result.push({
+        name: item.name,
+        imageUrl: item.image?.url || undefined,
+      });
+    }
+  }
+  return result;
+}
+
+export default function HostelDetail({ slug }: { slug: string }) {
+  const {
+    publicHostelDetail,
+    isLoadingPublicHostelDetail,
+    publicHostelDetailError,
+    getPublicHostelBySlug,
+  } = useHostelStore();
+  const { publicCities, fetchPublicCities } = useMasterStore();
+  const { createPublicBookedVisit, createPublicEnquiry } = useLeadStore();
+
   const [inquiryTab, setInquiryTab] = useState<"visit" | "callback">("visit");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState("Student");
-  const [moveIn, setMoveIn] = useState("Immediate");
+  const [email, setEmail] = useState("");
+  const [hostelCity, setHostelCity] = useState("");
+  const [wantToVisit, setWantToVisit] = useState("");
+  const [collegeName, setCollegeName] = useState("");
+  const [gender, setGender] = useState<"" | "Girls" | "Boys">("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
+
+  useEffect(() => {
+    if (slug) {
+      void getPublicHostelBySlug(slug);
+    }
+  }, [slug, getPublicHostelBySlug]);
+
+  useEffect(() => {
+    if (publicCities.length === 0) {
+      void fetchPublicCities();
+    }
+  }, [fetchPublicCities, publicCities.length]);
+
+  const cityOptions = useMemo(() => {
+    if (publicCities && publicCities.length > 0) {
+      return publicCities
+        .map((c) => c.name)
+        .filter((n): n is string => Boolean(n));
+    }
+    return FALLBACK_CITIES;
+  }, [publicCities]);
+
+  const hostel =
+    publicHostelDetail && publicHostelDetail.slug === slug
+      ? publicHostelDetail
+      : null;
+
+  const defaultCityName = hostel ? getCityInfo(hostel).name : "";
+  const effectiveHostelCity = hostelCity || defaultCityName;
+
+  const galleryImages = useMemo(() => {
+    if (!hostel) return [];
+    const urls = [
+      hostel.frontImage?.url,
+      ...(hostel.galleryImages || []).map((img) => img?.url),
+    ].filter((u): u is string => Boolean(u && u.trim()));
+    return Array.from(new Set(urls));
+  }, [hostel]);
 
   function openGalleryAt(index: number) {
     setGalleryIndex(index);
     setGalleryOpen(true);
   }
 
-  const galleryImages = [
-    hostel.image,
-    "/Images/image-03.png",
-    "/Images/image-01.jpg",
-    "/Images/image-02.jpg",
-    "/Images/image-06.png",
-  ];
-
-  function handleInquirySubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleInquirySubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitted(false);
+
+    if (!name.trim()) {
+      setFormError("Please enter your full name.");
+      return;
+    }
+
+    const phoneTrimmed = phone.trim();
+    if (!phoneTrimmed) {
+      setFormError("Please enter your mobile number.");
+      return;
+    }
+
+    const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
+    if (!phoneRegex.test(phoneTrimmed)) {
+      setFormError(
+        phoneTrimmed.length < 7
+          ? "Phone number must be at least 7 characters."
+          : "Phone number contains invalid characters. Please enter numbers only."
+      );
+      return;
+    }
+
+    if (!effectiveHostelCity.trim()) {
+      setFormError("Please select a hostel city.");
+      return;
+    }
+
+    if (inquiryTab === "visit") {
+      if (!wantToVisit) {
+        setFormError("Please choose your preferred visit date.");
+        return;
+      }
+      if (!collegeName.trim()) {
+        setFormError("Please enter your college or university name.");
+        return;
+      }
+    } else if (!gender) {
+      setFormError("Please select stay preference (Girls or Boys).");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormError(null);
+
+    try {
+      const res =
+        inquiryTab === "visit"
+          ? await createPublicBookedVisit({
+            name: name.trim(),
+            number: phoneTrimmed,
+            email: email.trim() || undefined,
+            hostelCity: effectiveHostelCity.trim(),
+            collegeName: collegeName.trim(),
+            wantToVisit,
+          })
+          : await createPublicEnquiry({
+            name: name.trim(),
+            number: phoneTrimmed,
+            email: email.trim() || undefined,
+            hostelCity: effectiveHostelCity.trim(),
+            gender: gender === "Girls" ? "female" : "male",
+          });
+
+      if (!res.success) {
+        setFormError(
+          res.message || "Unable to submit your request. Please try again."
+        );
+        return;
+      }
+
+      setName("");
+      setPhone("");
+      setEmail("");
+      setHostelCity("");
+      setWantToVisit("");
+      setCollegeName("");
+      setGender("");
+      setSubmitted(true);
+    } catch {
+      setFormError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  const mapsQuery = encodeURIComponent(`${hostel.name}, ${hostel.location}`);
+  if (isLoadingPublicHostelDetail && !hostel) {
+    return (
+      <section className="w-full py-6 sm:py-8 lg:py-12">
+        <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-20 animate-pulse">
+          <div className="space-y-4">
+            <div className="h-4 w-56 rounded bg-beige/70" />
+            <div className="h-10 w-80 rounded bg-beige/70" />
+            <div className="h-5 w-96 rounded bg-beige/70" />
+          </div>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            <div className="aspect-[16/11] w-full rounded-3xl bg-beige/70 lg:col-span-6 lg:min-h-[340px]" />
+            <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="aspect-[16/10] w-full rounded-2xl bg-beige/70 sm:rounded-3xl"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!hostel) {
+    return (
+      <section className="w-full py-16 sm:py-24">
+        <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 text-center space-y-4">
+          <Heading firstText="Hostel not found" />
+          <Description
+            text={
+              publicHostelDetailError ||
+              "The hostel you are looking for is unavailable or does not exist."
+            }
+            className="mx-auto max-w-md"
+          />
+          <div className="pt-2">
+            <Link
+              href="/hostel-listing"
+              className="inline-flex items-center justify-center rounded-full bg-black px-7 py-3 text-sm font-semibold text-yellow transition-colors hover:bg-brown"
+            >
+              Browse all hostels
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const cityInfo = getCityInfo(hostel);
+  const localityNames = getLocalityNames(hostel);
+  const mainLocalityAndCity = [localityNames[0], cityInfo.name]
+    .filter(Boolean)
+    .join(", ");
+  const locationText = [...localityNames, cityInfo.name]
+    .filter(Boolean)
+    .join(", ");
+  const addressLine = hostel.location?.address?.trim() || "";
+
+  const tenantLabel = formatTenantLabel(hostel.tenantType);
+  const rentAmount = hostel.rent?.amount;
+  const priceLabel =
+    typeof rentAmount === "number" && rentAmount > 0
+      ? `₹${rentAmount.toLocaleString("en-IN")}`
+      : "";
+  const rentFrequency =
+    hostel.rent?.frequency &&
+      typeof hostel.rent.frequency === "object" &&
+      "name" in hostel.rent.frequency
+      ? hostel.rent.frequency.name
+      : "";
+
+  const amenitiesList = getNamedItemsWithImage(hostel.amenities);
+  const roomsList = getNamedItemsWithImage(hostel.room).map((r) => r.name);
+  const servicesList = getNamedItemsWithImage(hostel.services);
+
+  const institutesList = (hostel.institute || [])
+    .map((entry) => {
+      const inst = entry.institute;
+      const instName =
+        inst && typeof inst === "object" && "name" in inst ? inst.name : "";
+      if (!instName) return null;
+      return {
+        name: instName,
+        distance: entry.distance?.trim() || "",
+      };
+    })
+    .filter((item): item is { name: string; distance: string } => Boolean(item));
+
+  const institutesWithDistance = institutesList.filter(
+    (item) => item.distance.length > 0
+  );
+  const institutesWithoutDistance = institutesList.filter(
+    (item) => item.distance.length === 0
+  );
+
+  const faqsList = (hostel.faqs || []).filter(
+    (f) => f.question?.trim() && f.answer?.trim()
+  );
+
+  const hasMapCoords =
+    typeof hostel.location?.latitude === "number" &&
+    typeof hostel.location?.longitude === "number";
+  const mapQuerySource = hasMapCoords
+    ? `${hostel.location.latitude},${hostel.location.longitude}`
+    : [hostel.title, hostel.location?.address, locationText]
+      .filter(Boolean)
+      .join(", ");
+  const mapsQuery = mapQuerySource ? encodeURIComponent(mapQuerySource) : "";
+  const externalMapUrl =
+    hostel.location?.mapUrl ||
+    (mapsQuery ? `https://maps.google.com/?q=${mapsQuery}` : "");
+
+  const hasLocationSection = Boolean(
+    addressLine || mapsQuery || externalMapUrl
+  );
+
+  const statCards: { value: string; label: string }[] = [
+    ...(priceLabel
+      ? [
+        {
+          value: priceLabel,
+          label: rentFrequency ? `Starting / ${rentFrequency}` : "Starting rent",
+        },
+      ]
+      : []),
+    ...(tenantLabel ? [{ value: tenantLabel, label: "Stay type" }] : []),
+    ...(institutesList.length > 0
+      ? [{ value: String(institutesList.length), label: "Colleges nearby" }]
+      : []),
+    ...(amenitiesList.length > 0
+      ? [{ value: String(amenitiesList.length), label: "Amenities" }]
+      : []),
+  ];
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Hostels", href: "/hostel-listing" },
+    ...(cityInfo.name
+      ? [
+        {
+          label: cityInfo.name,
+          href: cityInfo.slug
+            ? `/hostel-listing?city=${encodeURIComponent(cityInfo.slug)}`
+            : "/hostel-listing",
+        },
+      ]
+      : []),
+    { label: hostel.title },
+  ];
 
   return (
     <section className="w-full py-6 sm:py-8 lg:py-12">
       <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-20">
         {/* Top Breadcrumb & Title */}
         <div className="space-y-4">
-          <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Hostels", href: "/hostels" },
-              { label: hostel.city, href: "/hostels" },
-              { label: hostel.name },
-            ]}
-          />
+          <Breadcrumb items={breadcrumbItems} />
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-yellow">
-              {hostel.gender}
-            </span>
-            {hostel.soldOut ? (
-              <span className="rounded-full bg-cream px-3 py-1 text-[11px] font-semibold text-brown">
-                Sold out &middot; join waitlist
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-[11px] font-semibold text-[#15803D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
-                Beds available
+            {tenantLabel && (
+              <span className="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-yellow">
+                {tenantLabel}
               </span>
             )}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-[11px] font-semibold text-[#15803D]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" />
+              Beds available
+            </span>
           </div>
 
-          <Heading firstText={hostel.name} />
-          <Description text={`${hostel.location} · ${hostel.nearby}`} />
+          <Heading firstText={hostel.title} />
+          {mainLocalityAndCity && <Description text={mainLocalityAndCity} />}
         </div>
 
-        {/* 5-Photo Bento Gallery */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          {/* Main Left Photo */}
-          <button
-            type="button"
-            onClick={() => openGalleryAt(0)}
-            className="group relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-3xl bg-beige/40 lg:col-span-6 lg:aspect-auto lg:min-h-[340px]"
-          >
-            <Image
-              src={galleryImages[0]}
-              alt={hostel.name}
-              fill
-              priority
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
-          </button>
+        {/* Photo Bento Gallery */}
+        {galleryImages.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+            {/* Main Left Photo */}
+            <button
+              type="button"
+              onClick={() => openGalleryAt(0)}
+              className={`group relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto lg:min-h-[340px] ${galleryImages.length === 1 ? "lg:col-span-12" : "lg:col-span-6"
+                }`}
+            >
+              <Image
+                src={galleryImages[0]}
+                alt={hostel.title}
+                fill
+                priority
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes={
+                  galleryImages.length === 1
+                    ? "100vw"
+                    : "(max-width: 1024px) 100vw, 50vw"
+                }
+              />
+            </button>
 
-          {/* Right 2x2 Grid */}
-          <div className="grid grid-cols-2 gap-3 lg:col-span-6">
-            {galleryImages.slice(1).map((src, index) => (
-              <div
-                key={`${src}-${index}`}
-                className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-beige/40 sm:rounded-3xl"
-              >
-                <button
-                  type="button"
-                  onClick={() => openGalleryAt(index + 1)}
-                  className="relative h-full w-full cursor-pointer"
-                  aria-label={`Open ${hostel.name} photo ${index + 2}`}
-                >
-                  <Image
-                    src={src}
-                    alt={`${hostel.name} view ${index + 2}`}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 1024px) 50vw, 25vw"
-                  />
-                </button>
-
-                {index === 3 && (
-                  <button
-                    type="button"
-                    onClick={() => openGalleryAt(0)}
-                    className="absolute right-3 bottom-3 z-10 cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-black shadow-md transition-colors hover:bg-yellow"
+            {/* Right 2x2 Grid */}
+            {galleryImages.length > 1 && (
+              <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+                {galleryImages.slice(1, 5).map((src, index, sliced) => (
+                  <div
+                    key={`${src}-${index}`}
+                    className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-beige/40 sm:rounded-3xl"
                   >
-                    View all {galleryImages.length} photos
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => openGalleryAt(index + 1)}
+                      className="relative h-full w-full cursor-pointer"
+                      aria-label={`Open ${hostel.title} photo ${index + 2}`}
+                    >
+                      <Image
+                        src={src}
+                        alt={`${hostel.title} view ${index + 2}`}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 1024px) 50vw, 25vw"
+                      />
+                    </button>
+
+                    {index === sliced.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={() => openGalleryAt(0)}
+                        className="absolute right-3 bottom-3 z-10 cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-black shadow-md transition-colors hover:bg-yellow"
+                      >
+                        View all {galleryImages.length} photos
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        </div>
+        )}
 
         {/* Main Content + Sticky Sidebar */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Details */}
-          <div className="space-y-10 lg:col-span-8">
-            {/* 4 Quick Stat Cards */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-beige bg-white p-4">
-                <p className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
-                  {hostel.priceLabel}
-                </p>
-                <p className="mt-0.5 text-[12px] text-brown/75">
-                  Starting / month
-                </p>
+          <div className="min-w-0 space-y-10 lg:col-span-8">
+            {/* Quick Stat Cards */}
+            {statCards.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {statCards.map((card) => (
+                  <div
+                    key={card.label}
+                    className="rounded-2xl border border-beige bg-white p-4"
+                  >
+                    <p className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
+                      {card.value}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-brown/75">
+                      {card.label}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <div className="rounded-2xl border border-beige bg-white p-4">
-                <p className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
-                  {hostel.gender}
-                </p>
-                <p className="mt-0.5 text-[12px] text-brown/75">Stay type</p>
-              </div>
-              <div className="rounded-2xl border border-beige bg-white p-4">
-                <p className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
-                  {hostel.colleges.length}
-                </p>
-                <p className="mt-0.5 text-[12px] text-brown/75">
-                  Colleges nearby
-                </p>
-              </div>
-              <div className="rounded-2xl border border-beige bg-white p-4">
-                <p className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
-                  {allAmenities.length}
-                </p>
-                <p className="mt-0.5 text-[12px] text-brown/75">Amenities</p>
-              </div>
-            </div>
+            )}
 
             {/* About */}
-            <div className="space-y-2.5">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                About {hostel.name}
-              </h2>
-              <p className="text-[16px] sm:text-[18px] leading-relaxed text-brown">
-                Built to cater to all everyday student needs and necessities,{" "}
-                {hostel.name} in {hostel.location} brings together comfortable
-                furnished rooms, freshly cooked daily meals, high-speed Wi-Fi,
-                housekeeping and a lively student community &mdash; all in one
-                transparent monthly rent.
-              </p>
-            </div>
+            {hostel.description && (
+              <div className="space-y-2.5">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  About {hostel.title}
+                </h2>
+                <RichTextRenderer
+                  content={hostel.description}
+                  className="text-[16px] sm:text-[18px] leading-relaxed text-brown!"
+                />
+              </div>
+            )}
 
             {/* Room Types */}
-            <div className="space-y-2">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                Room types
-              </h2>
-              <p className="text-[15px] sm:text-[17px] text-brown">
-                {hostel.roomTypes.join(", ")} room types &mdash; our team shares
-                current availability and prices on a call.
-              </p>
-            </div>
+            {roomsList.length > 0 && (
+              <div className="space-y-2">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  Room types
+                </h2>
+                <p className="text-[15px] sm:text-[17px] text-brown">
+                  {roomsList.join(", ")} room types &mdash; our team shares
+                  current availability and prices on a call.
+                </p>
+              </div>
+            )}
 
             {/* Amenities */}
-            <div className="space-y-4">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                Amenities
-              </h2>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                {allAmenities.map((amenity) => (
-                  <div
-                    key={amenity}
-                    className="flex items-center gap-2.5 rounded-2xl border border-beige bg-white px-3.5 py-2.5"
-                  >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow text-[11px] font-bold text-black">
-                      &#10003;
-                    </span>
-                    <span className="text-[12px] sm:text-[14px] font-medium text-black">
-                      {amenity}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* In Your Room */}
-            <div className="space-y-4">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                In your room
-              </h2>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {roomFeatures.map((feature) => (
-                  <div
-                    key={feature}
-                    className="flex items-center gap-2.5 rounded-2xl border border-beige bg-white px-3.5 py-2.5"
-                  >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow text-[11px] font-bold text-black">
-                      &#9733;
-                    </span>
-                    <span className="text-[12px] sm:text-[14px] font-medium text-black">
-                      {feature}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Colleges Nearby */}
-            <div className="space-y-4">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                Colleges nearby
-              </h2>
-              <div className="divide-y divide-beige border-y border-beige">
-                {hostel.colleges.map((college, index) => (
-                  <div
-                    key={college}
-                    className="flex items-center justify-between py-3 text-[17px]"
-                  >
-                    <span className="font-semibold text-black">{college}</span>
-                    <span className="text-[15px] text-brown/75">
-                      0.{index + 3} km
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2">
-                <p className="text-[15px] sm:text-[17px] font-semibold text-black">
-                  Also popular with students of
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {popularColleges.map((college) => (
-                    <span
-                      key={college}
-                      className="rounded-full border border-beige bg-white px-3 py-1 text-[13px] text-brown"
+            {amenitiesList.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  Amenities
+                </h2>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                  {amenitiesList.map((amenity) => (
+                    <div
+                      key={amenity.name}
+                      className="min-w-0 flex items-center gap-2.5 rounded-2xl border border-beige bg-white px-3.5 py-2.5"
                     >
-                      {college}
-                    </span>
+                      {amenity.imageUrl ? (
+                        <div className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-cream">
+                          <Image
+                            src={amenity.imageUrl}
+                            alt={amenity.name}
+                            fill
+                            className="object-cover"
+                            sizes="24px"
+                          />
+                        </div>
+                      ) : (
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow text-[11px] font-bold text-black">
+                          &#10003;
+                        </span>
+                      )}
+                      <span className="text-[12px] sm:text-[14px] font-medium text-black">
+                        {amenity.name}
+                      </span>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* In Your Room */}
+            {servicesList.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  In your room
+                </h2>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                  {servicesList.map((service) => (
+                    <div
+                      key={service.name}
+                      className="min-w-0 flex items-center gap-2.5 rounded-2xl border border-beige bg-white px-3.5 py-2.5"
+                    >
+                      {service.imageUrl ? (
+                        <div className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-cream">
+                          <Image
+                            src={service.imageUrl}
+                            alt={service.name}
+                            fill
+                            className="object-cover"
+                            sizes="24px"
+                          />
+                        </div>
+                      ) : (
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow text-[11px] font-bold text-black">
+                          &#9733;
+                        </span>
+                      )}
+                      <span className="text-[12px] sm:text-[14px] font-medium text-black">
+                        {service.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Colleges Nearby */}
+            {institutesList.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  Colleges nearby
+                </h2>
+
+                {institutesWithDistance.length > 0 && (
+                  <div className="divide-y divide-beige border-y border-beige">
+                    {institutesWithDistance.map((college) => (
+                      <div
+                        key={college.name}
+                        className="flex items-center justify-between py-3 text-[17px]"
+                      >
+                        <span className="font-semibold text-black">
+                          {college.name}
+                        </span>
+                        <span className="text-[15px] text-brown/75">
+                          {college.distance}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {institutesWithoutDistance.length > 0 && (
+                  <div className="pt-2">
+                    <p className="text-[15px] sm:text-[17px] font-semibold text-black">
+                      Also popular with students of
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {institutesWithoutDistance.map((college) => (
+                        <span
+                          key={college.name}
+                          className="rounded-full border border-beige bg-white px-3 py-1 text-[13px] text-brown"
+                        >
+                          {college.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Location */}
-            <div className="space-y-4">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                Location
-              </h2>
-              <p className="text-[15px] sm:text-[17px] text-brown">
-                {hostel.location} &middot; Walking distance to major colleges
-                and transit hubs.
-              </p>
+            {hasLocationSection && (
+              <div className="space-y-4">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  Location
+                </h2>
+                {addressLine && (
+                  <p className="text-[15px] sm:text-[17px] text-brown">
+                    {addressLine}
+                  </p>
+                )}
 
-              <div className="h-[260px] w-full overflow-hidden rounded-3xl border border-beige bg-beige/40 sm:h-[300px]">
-                <iframe
-                  title={`${hostel.name} Location Map`}
-                  src={`https://maps.google.com/maps?q=${mapsQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                  width="100%"
-                  height="100%"
-                  className="block h-full w-full border-0"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
+                {mapsQuery && (
+                  <div className="h-[260px] w-full overflow-hidden rounded-3xl border border-beige bg-beige/40 sm:h-[300px]">
+                    <iframe
+                      title={`${hostel.title} Location Map`}
+                      src={`https://maps.google.com/maps?q=${mapsQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                      width="100%"
+                      height="100%"
+                      className="block h-full w-full border-0"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                )}
+
+                {externalMapUrl && (
+                  <Link
+                    href={externalMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-beige bg-white px-4 py-2 text-xs font-semibold text-black transition-colors hover:border-black"
+                  >
+                    Open in Google Maps
+                    <span aria-hidden="true">&#8599;</span>
+                  </Link>
+                )}
               </div>
-
-              <Link
-                href={`https://maps.google.com/?q=${mapsQuery}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-beige bg-white px-4 py-2 text-xs font-semibold text-black transition-colors hover:border-black"
-              >
-                Open in Google Maps
-                <span aria-hidden="true">&#8599;</span>
-              </Link>
-            </div>
+            )}
 
             {/* Good to Know (FAQ) */}
-            <div className="space-y-4">
-              <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
-                Good to know
-              </h2>
-              <div className="divide-y divide-beige border-y border-beige">
-                {faqs.map((faq, index) => {
-                  const isOpen = openFaq === index;
-                  return (
-                    <div key={faq.question} className="py-4">
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? null : index)}
-                        aria-expanded={isOpen}
-                        className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                      >
-                        <span className="font-unbounded text-sm font-bold text-black sm:text-base">
-                          {faq.question}
-                        </span>
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold text-black">
-                          {isOpen ? "−" : "+"}
-                        </span>
-                      </button>
-                      {isOpen && (
-                        <p className="mt-2.5 pr-8 text-xs leading-relaxed text-brown sm:text-sm">
-                          {faq.answer}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
+            {faqsList.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
+                  Good to know
+                </h2>
+                <div className="divide-y divide-beige border-y border-beige">
+                  {faqsList.map((faq, index) => {
+                    const isOpen = openFaq === index;
+                    return (
+                      <div key={`${faq.question}-${index}`} className="py-4">
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? null : index)}
+                          aria-expanded={isOpen}
+                          className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+                        >
+                          <span className="font-unbounded text-sm font-bold text-black sm:text-base">
+                            {faq.question}
+                          </span>
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold text-black">
+                            {isOpen ? "−" : "+"}
+                          </span>
+                        </button>
+                        {isOpen && (
+                          <p className="mt-2.5 pr-8 text-xs leading-relaxed text-brown sm:text-sm">
+                            {faq.answer}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Right Sticky Booking Sidebar */}
           <aside className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <div className="rounded-[28px] border border-beige bg-white p-5 shadow-sm sm:p-6">
-              <p className="text-[12px] font-medium text-brown/75">
-                Starting at
-              </p>
-              <div className="mt-0.5 flex items-baseline gap-1.5">
-                <span className="font-unbounded text-[28px] sm:text-[36px] font-bold text-black">
-                  {hostel.priceLabel}
-                </span>
-                <span className="text-[12px] text-brown">/ month</span>
-              </div>
-              <p className="mt-1 text-[12px] text-brown/75">
-                Incl. Wi-Fi, meals &amp; laundry
-              </p>
+              {priceLabel && (
+                <>
+                  <p className="text-[12px] font-medium text-brown/75">
+                    Starting at
+                  </p>
+                  <div className="mt-0.5 flex items-baseline gap-1.5">
+                    <span className="font-unbounded text-[28px] sm:text-[36px] font-bold text-black">
+                      {priceLabel}
+                    </span>
+                    {rentFrequency && (
+                      <span className="text-[12px] text-brown">
+                        / {rentFrequency}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
 
               {/* Inquiry Tabs */}
-              <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-cream p-1">
+              <div
+                className={`${priceLabel ? "mt-5" : ""} grid grid-cols-2 gap-1 rounded-full bg-cream p-1`}
+              >
                 <button
                   type="button"
                   onClick={() => {
                     setInquiryTab("visit");
+                    setFormError(null);
                     setSubmitted(false);
                   }}
                   className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "visit"
@@ -439,6 +749,7 @@ export default function HostelDetail({ hostel }: { hostel: HostelItem }) {
                   type="button"
                   onClick={() => {
                     setInquiryTab("callback");
+                    setFormError(null);
                     setSubmitted(false);
                   }}
                   className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "callback"
@@ -450,13 +761,22 @@ export default function HostelDetail({ hostel }: { hostel: HostelItem }) {
                 </button>
               </div>
 
+              {formError && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+                >
+                  {formError}
+                </p>
+              )}
+
               <form onSubmit={handleInquirySubmit} className="mt-4 space-y-3">
                 <div>
                   <label
                     htmlFor="hostel-name"
                     className="block text-[12px] font-semibold text-black"
                   >
-                    Name
+                    Full Name <span className="text-black">*</span>
                   </label>
                   <input
                     id="hostel-name"
@@ -464,81 +784,171 @@ export default function HostelDetail({ hostel }: { hostel: HostelItem }) {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    disabled={isSubmitting}
                     placeholder="Your full name"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="hostel-phone"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Phone
-                  </label>
-                  <input
-                    id="hostel-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black"
+                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label
-                      htmlFor="hostel-role"
+                      htmlFor="hostel-phone"
                       className="block text-[12px] font-semibold text-black"
                     >
-                      I am a
+                      Mobile Number <span className="text-black">*</span>
                     </label>
-                    <select
-                      id="hostel-role"
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black"
-                    >
-                      <option value="Student">Student</option>
-                      <option value="Parent">Parent</option>
-                    </select>
+                    <input
+                      id="hostel-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="+91"
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="hostel-movein"
-                      className="block text-[11px] font-semibold text-black"
+                      htmlFor="hostel-email"
+                      className="block text-[12px] font-semibold text-black"
                     >
-                      Move-in
+                      Email Address
                     </label>
-                    <select
-                      id="hostel-movein"
-                      value={moveIn}
-                      onChange={(e) => setMoveIn(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-xs text-black outline-none focus:border-black"
-                    >
-                      <option value="Immediate">Immediate</option>
-                      <option value="Next month">Next month</option>
-                      <option value="Academic year">Academic year</option>
-                    </select>
+                    <input
+                      id="hostel-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="you@example.com"
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
                   </div>
                 </div>
 
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label
+                      htmlFor="hostel-city"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Hostel City <span className="text-black">*</span>
+                    </label>
+                    <select
+                      id="hostel-city"
+                      required
+                      value={effectiveHostelCity}
+                      onChange={(e) => setHostelCity(e.target.value)}
+                      disabled={isSubmitting}
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                    >
+                      <option value="">Select City</option>
+                      {cityOptions.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {inquiryTab === "visit" ? (
+                    <div>
+                      <label
+                        htmlFor="hostel-wantToVisit"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        Want to Visit <span className="text-black">*</span>
+                      </label>
+                      <input
+                        id="hostel-wantToVisit"
+                        type="date"
+                        required
+                        min={new Date().toISOString().split("T")[0]}
+                        value={wantToVisit}
+                        onChange={(e) => setWantToVisit(e.target.value)}
+                        disabled={isSubmitting}
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label
+                        htmlFor="hostel-gender"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        Gender <span className="text-black">*</span>
+                      </label>
+                      <select
+                        id="hostel-gender"
+                        required
+                        value={gender}
+                        onChange={(e) =>
+                          setGender(e.target.value as "Girls" | "Boys")
+                        }
+                        disabled={isSubmitting}
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                      >
+                        <option value="">Select</option>
+                        <option value="Girls">Girls</option>
+                        <option value="Boys">Boys</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {inquiryTab === "visit" && (
+                  <div>
+                    <label
+                      htmlFor="hostel-college"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      College <span className="text-black">*</span>
+                    </label>
+                    <input
+                      id="hostel-college"
+                      type="text"
+                      required
+                      value={collegeName}
+                      onChange={(e) => setCollegeName(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="e.g. NMIMS, Mithibai, etc."
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="mt-1 w-full cursor-pointer rounded-full bg-black py-3 text-xs font-semibold text-yellow transition-colors hover:bg-brown"
+                  disabled={isSubmitting}
+                  className="mt-1 w-full cursor-pointer rounded-full bg-black py-3 text-xs font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Send request
+                  {isSubmitting
+                    ? "Submitting..."
+                    : inquiryTab === "visit"
+                      ? "Request Visit"
+                      : "Request Callback"}
                 </button>
 
                 <Link
-                  href="tel:8238482384"
+                  href={`tel:${info_data.mobile}`}
                   className="block w-full rounded-full border border-black/30 py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
                 >
-                  Call 82384 82384
+                  Call {info_data.mobile}
                 </Link>
+
+                {hostel.brochure?.url && (
+                  <Link
+                    href={hostel.brochure.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full rounded-full border border-beige bg-ivory py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
+                  >
+                    Download Brochure
+                  </Link>
+                )}
 
                 {submitted && (
                   <p className="rounded-2xl bg-cream px-3 py-2 text-center text-[12px] font-medium text-black">
@@ -556,13 +966,13 @@ export default function HostelDetail({ hostel }: { hostel: HostelItem }) {
       </div>
 
       {/* Gallery Modal */}
-      {galleryOpen && (
+      {galleryOpen && galleryImages.length > 0 && (
         <HostelGalleryModal
           isOpen={galleryOpen}
           onClose={() => setGalleryOpen(false)}
           images={galleryImages}
           initialIndex={galleryIndex}
-          title={hostel.name}
+          title={hostel.title}
         />
       )}
     </section>

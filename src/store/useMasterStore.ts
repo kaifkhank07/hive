@@ -126,9 +126,25 @@ export interface MasterState {
   isLoadingPublicInstitutes: boolean;
   publicInstitutesError: string | null;
 
+  latestInstitutes: PublicInstitute[];
+  isLoadingLatestInstitutes: boolean;
+  latestInstitutesError: string | null;
+
   publicOccupancies: SafeOccupancy[];
   isLoadingPublicOccupancies: boolean;
   publicOccupanciesError: string | null;
+
+  publicLocalities: SafeLocality[];
+  isLoadingPublicLocalities: boolean;
+  publicLocalitiesError: string | null;
+
+  publicRooms: SafeRoom[];
+  isLoadingPublicRooms: boolean;
+  publicRoomsError: string | null;
+
+  publicAmenities: SafeAmenity[];
+  isLoadingPublicAmenities: boolean;
+  publicAmenitiesError: string | null;
 
   // Global Mutation State
   isMutating: boolean;
@@ -185,7 +201,11 @@ export interface MasterState {
   // Public Master Data Actions
   fetchPublicCities: (params?: Partial<PublicCityQueryParams>) => Promise<{ success: boolean; data?: PublicCity[]; message?: string }>;
   fetchPublicInstitutes: (params?: Partial<PublicInstituteQueryParams>) => Promise<{ success: boolean; data?: PublicInstitute[]; message?: string }>;
+  fetchLatestInstitutes: (params?: Partial<PublicInstituteQueryParams>) => Promise<{ success: boolean; data?: PublicInstitute[]; message?: string }>;
   fetchPublicOccupancies: (params?: Partial<PublicOccupancyQueryParams>) => Promise<{ success: boolean; data?: SafeOccupancy[]; message?: string }>;
+  fetchPublicLocalities: (params?: { search?: string; cityId?: string; limit?: number }) => Promise<{ success: boolean; data?: SafeLocality[]; message?: string }>;
+  fetchPublicRooms: (params?: { search?: string; limit?: number }) => Promise<{ success: boolean; data?: SafeRoom[]; message?: string }>;
+  fetchPublicAmenities: (params?: { search?: string; limit?: number }) => Promise<{ success: boolean; data?: SafeAmenity[]; message?: string }>;
 }
 
 export const useMasterStore = create<MasterState>((set) => {
@@ -383,9 +403,25 @@ export const useMasterStore = create<MasterState>((set) => {
     isLoadingPublicInstitutes: false,
     publicInstitutesError: null,
 
+    latestInstitutes: [],
+    isLoadingLatestInstitutes: false,
+    latestInstitutesError: null,
+
     publicOccupancies: [],
     isLoadingPublicOccupancies: false,
     publicOccupanciesError: null,
+
+    publicLocalities: [],
+    isLoadingPublicLocalities: false,
+    publicLocalitiesError: null,
+
+    publicRooms: [],
+    isLoadingPublicRooms: false,
+    publicRoomsError: null,
+
+    publicAmenities: [],
+    isLoadingPublicAmenities: false,
+    publicAmenitiesError: null,
 
     isMutating: false,
     error: null,
@@ -440,6 +476,19 @@ export const useMasterStore = create<MasterState>((set) => {
 
     fetchPublicCities: makePublicListAction<PublicCity, PublicCityQueryParams>("cities", "publicCities", "isLoadingPublicCities", "publicCitiesError", "public cities"),
     fetchPublicInstitutes: makePublicListAction<PublicInstitute, PublicInstituteQueryParams>("institutes", "publicInstitutes", "isLoadingPublicInstitutes", "publicInstitutesError", "public institutes"),
+    // fetchLatestInstitutes: (params = { limit: 12 }) =>
+    fetchLatestInstitutes:
+      makePublicListAction<PublicInstitute, PublicInstituteQueryParams>(
+        "institutes",
+        "latestInstitutes",
+        "isLoadingLatestInstitutes",
+        "latestInstitutesError",
+        "latest institutes"
+        // )({ limit: 12, ...params }),
+      ),
     fetchPublicOccupancies: makePublicListAction<SafeOccupancy, PublicOccupancyQueryParams>("occupancies", "publicOccupancies", "isLoadingPublicOccupancies", "publicOccupanciesError", "public occupancies"),
+    fetchPublicLocalities: makePublicListAction<SafeLocality, { search?: string; cityId?: string; limit?: number }>("localities", "publicLocalities", "isLoadingPublicLocalities", "publicLocalitiesError", "public localities"),
+    fetchPublicRooms: makePublicListAction<SafeRoom, { search?: string; limit?: number }>("rooms", "publicRooms", "isLoadingPublicRooms", "publicRoomsError", "public rooms"),
+    fetchPublicAmenities: makePublicListAction<SafeAmenity, { search?: string; limit?: number }>("amenities", "publicAmenities", "isLoadingPublicAmenities", "publicAmenitiesError", "public amenities"),
   };
 });

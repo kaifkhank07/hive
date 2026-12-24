@@ -1,5 +1,6 @@
 import BlogsJournal from "@/components/blogs/BlogsJournal";
 import GeneralCta from "@/components/utils/GeneralCta";
+import { info_data } from "@/data/info";
 
 export default function BlogsPage() {
   return (
@@ -10,8 +11,8 @@ export default function BlogsPage() {
         headingWidth="max-w-[42rem]"
         description="City guides and Hive news — no spam. Or just call us."
         buttons={[
-          { type: "link", label: "Schedule a visit", href: "#" },
-          { type: "link", label: "Call 82384 82384", href: "#" },
+          { type: "modal", label: "Schedule a visit", modal: "schedule-visit" },
+          { type: "link", label: `Call ${info_data.mobile}`, href: `tel:${info_data.mobile}` },
         ]}
       />
     </main>

@@ -14,6 +14,10 @@ import type {
   SafeBookedVisit,
   PaginatedBookedVisitsResult,
 } from "@/types/booked-visit.types";
+import { createLogger } from "@/lib/logger";
+import { sendBookedVisitToTeleCRM } from "@/services/telecrm.service";
+
+const logger = createLogger("BookedVisitController");
 const handleError = createErrorHandler(
   "BookedVisitController",
   "Duplicate booked visit record."
@@ -177,6 +181,23 @@ export async function createPublic(request: NextRequest): Promise<NextResponse> 
     };
 
     const bookedVisit = await createBookedVisitDoc(publicPayload);
+
+    void sendBookedVisitToTeleCRM({
+      name: bookedVisit.name,
+      number: bookedVisit.number,
+      email: bookedVisit.email,
+      hostelCity: bookedVisit.hostelCity,
+      collegeName: bookedVisit.collegeName,
+      wantToVisit: bookedVisit.wantToVisit,
+      status: bookedVisit.status,
+      source: "Website Booked Visit",
+    }).catch((err) => {
+      logger.warn("Non-blocking TeleCRM booked visit sync failed", {
+        operation,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    });
+
     return apiSuccess({ bookedVisit }, "Your visit has been booked successfully.", 201);
   } catch (error) {
     return handleError(error, operation);

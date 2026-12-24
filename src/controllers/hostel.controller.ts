@@ -24,6 +24,7 @@ import {
 import type {
   PaginatedHostelsResult,
   SafeHostel,
+  SafeHostelInstitute,
   SafeHostelLocation,
   SafeHostelRent,
 } from "@/types/hostel.types";
@@ -62,7 +63,7 @@ const HOSTEL_POPULATE = [
   { path: "occupancy" },
   { path: "room" },
   { path: "services" },
-  { path: "institute" },
+  { path: "institute.institute" },
 ];
 
 function formatImage(img?: { url?: string; publickey?: string }) {
@@ -196,15 +197,25 @@ function formatSafeHostel(doc: IHostelDocument): SafeHostel {
     }
   );
 
-  const institute: (string | SafeInstitute)[] = (doc.institute || []).map(
-    (item) => {
-      const raw = item as unknown;
-      if (raw && typeof raw === "object" && "_id" in raw) {
-        const inst = raw as IInstituteDocument;
-        return {
+  const institute: SafeHostelInstitute[] = (doc.institute || []).map(
+    (entry) => {
+      const rawEntry = entry as unknown as {
+        institute?: unknown;
+        distance?: string;
+      };
+      const rawInst =
+        rawEntry && typeof rawEntry === "object" && "institute" in rawEntry
+          ? rawEntry.institute
+          : rawEntry;
+
+      let formattedInst: string | SafeInstitute;
+      if (rawInst && typeof rawInst === "object" && "_id" in rawInst) {
+        const inst = rawInst as IInstituteDocument;
+        formattedInst = {
           id: inst._id.toString(),
           name: inst.name,
           slug: inst.slug,
+          image: formatImage(inst.image),
           isActive: inst.isActive ?? true,
           city: inst.city ? String(inst.city) : "",
           createdAt: inst.createdAt
@@ -214,8 +225,14 @@ function formatSafeHostel(doc: IHostelDocument): SafeHostel {
             ? inst.updatedAt.toISOString()
             : new Date().toISOString(),
         };
+      } else {
+        formattedInst = String(rawInst ?? "");
       }
-      return String(raw);
+
+      return {
+        institute: formattedInst,
+        ...(rawEntry?.distance ? { distance: rawEntry.distance } : {}),
+      };
     }
   );
 
@@ -334,7 +351,7 @@ export async function list(request: NextRequest): Promise<NextResponse> {
     if (validated.occupancy) filter.occupancy = validated.occupancy;
     if (validated.room) filter.room = validated.room;
     if (validated.service) filter.services = validated.service;
-    if (validated.institute) filter.institute = validated.institute;
+    if (validated.institute) filter["institute.institute"] = validated.institute;
     if (validated.rentFrequency) filter["rent.frequency"] = validated.rentFrequency;
 
     if (validated.minRent !== undefined || validated.maxRent !== undefined) {
@@ -402,17 +419,20 @@ export async function create(request: NextRequest): Promise<NextResponse> {
       throw new AppError("Request body is required.", 400);
     }
 
+    const hostelId = new mongoose.Types.ObjectId();
+    const hostelFolder = `hostels/${hostelId.toString()}`;
+
     if (body.frontImage) {
-      body.frontImage = await uploadS3File(body.frontImage, "hostels");
+      body.frontImage = await uploadS3File(body.frontImage, hostelFolder);
     }
     if (body.galleryImages) {
       body.galleryImages = await uploadMultipleS3Files(
         body.galleryImages,
-        "hostels"
+        hostelFolder
       );
     }
     if (body.brochure) {
-      body.brochure = await uploadS3File(body.brochure, "hostels");
+      body.brochure = await uploadS3File(body.brochure, hostelFolder);
     }
 
     const validated = createHostelSchema.parse(body);
@@ -427,13 +447,14 @@ export async function create(request: NextRequest): Promise<NextResponse> {
       occupancyIds: validated.occupancy,
       roomIds: validated.room,
       serviceIds: validated.services,
-      instituteIds: validated.institute,
+      instituteIds: validated.institute?.map((item) => item.institute),
     });
 
     const slugSource = validated.slug?.trim() || validated.title.trim();
     const slug = await generateUniqueSlug(Hostel, slugSource);
 
     const created = new Hostel({
+      _id: hostelId,
       title: validated.title.trim(),
       slug,
       subtitle: validated.subtitle?.trim(),
@@ -446,7 +467,10 @@ export async function create(request: NextRequest): Promise<NextResponse> {
       occupancy: validated.occupancy ?? [],
       room: validated.room ?? [],
       services: validated.services ?? [],
-      institute: validated.institute ?? [],
+      institute: (validated.institute ?? []).map((item) => ({
+        institute: new mongoose.Types.ObjectId(item.institute),
+        ...(item.distance ? { distance: item.distance } : {}),
+      })),
       rating: validated.rating ?? { star: 0, userCount: 0 },
       description: validated.description.trim(),
       location: validated.location,
@@ -509,17 +533,19 @@ export async function update(
       throw new AppError("Request body is required.", 400);
     }
 
+    const hostelFolder = `hostels/${targetId}`;
+
     if (body.frontImage) {
-      body.frontImage = await uploadS3File(body.frontImage, "hostels");
+      body.frontImage = await uploadS3File(body.frontImage, hostelFolder);
     }
     if (body.galleryImages) {
       body.galleryImages = await uploadMultipleS3Files(
         body.galleryImages,
-        "hostels"
+        hostelFolder
       );
     }
     if (body.brochure !== undefined && body.brochure !== null) {
-      body.brochure = await uploadS3File(body.brochure, "hostels");
+      body.brochure = await uploadS3File(body.brochure, hostelFolder);
     }
 
     const validated = updateHostelSchema.parse(body);
@@ -536,7 +562,7 @@ export async function update(
       occupancyIds: validated.occupancy,
       roomIds: validated.room,
       serviceIds: validated.services,
-      instituteIds: validated.institute,
+      instituteIds: validated.institute?.map((item) => item.institute),
     });
 
     const oldFrontKey = hostel.frontImage?.publickey;
@@ -596,9 +622,10 @@ export async function update(
       );
     }
     if (validated.institute !== undefined) {
-      hostel.institute = validated.institute.map(
-        (id) => new mongoose.Types.ObjectId(id)
-      );
+      hostel.institute = validated.institute.map((item) => ({
+        institute: new mongoose.Types.ObjectId(item.institute),
+        ...(item.distance ? { distance: item.distance } : {}),
+      }));
     }
     if (validated.rating !== undefined) {
       hostel.rating = {
@@ -776,6 +803,95 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
       { items, total, page, limit, totalPages },
       "Hostels retrieved successfully."
     );
+  } catch (error) {
+    return handleError(error, operation);
+  }
+}
+
+export async function getPublicBySlug(
+  _request: NextRequest,
+  context: { params: Promise<{ slug: string }> | { slug: string } }
+): Promise<NextResponse> {
+  const operation = "getPublicBySlug";
+  try {
+    const resolved = await Promise.resolve(context.params);
+    const slug = decodeURIComponent(resolved.slug || "").trim();
+    if (!slug) {
+      throw new AppError("Hostel slug is required.", 400);
+    }
+
+    await connectToDatabase();
+
+    const doc = await Hostel.findOne({ slug, isActive: true })
+      .populate(HOSTEL_POPULATE)
+      .exec();
+
+    if (!doc) {
+      throw new AppError("Hostel not found.", 404);
+    }
+
+    return apiSuccess(
+      { hostel: formatSafeHostel(doc) },
+      "Hostel retrieved successfully."
+    );
+  } catch (error) {
+    return handleError(error, operation);
+  }
+}
+
+export async function listRelatedPublic(
+  request: NextRequest,
+  context: { params: Promise<{ slug: string }> | { slug: string } }
+): Promise<NextResponse> {
+  const operation = "listRelatedPublic";
+  try {
+    const resolved = await Promise.resolve(context.params);
+    const slug = decodeURIComponent(resolved.slug || "").trim();
+    if (!slug) {
+      throw new AppError("Hostel slug is required.", 400);
+    }
+
+    const limit = Math.min(
+      12,
+      Math.max(1, parseInt(request.nextUrl.searchParams.get("limit") || "3", 10) || 3)
+    );
+
+    await connectToDatabase();
+
+    const current = await Hostel.findOne({ slug, isActive: true }).exec();
+    if (!current) {
+      throw new AppError("Hostel not found.", 404);
+    }
+
+    const sameCityDocs = current.location?.city
+      ? await Hostel.find({
+          _id: { $ne: current._id },
+          isActive: true,
+          "location.city": current.location.city,
+        })
+          .populate(HOSTEL_POPULATE)
+          .sort({ createdAt: -1 })
+          .limit(limit)
+          .exec()
+      : [];
+
+    const remaining = limit - sameCityDocs.length;
+    let fallbackDocs: typeof sameCityDocs = [];
+    if (remaining > 0) {
+      const excludedIds = [current._id, ...sameCityDocs.map((d) => d._id)];
+      fallbackDocs = await Hostel.find({
+        _id: { $nin: excludedIds },
+        isActive: true,
+      })
+        .populate(HOSTEL_POPULATE)
+        .sort({ createdAt: -1 })
+        .limit(remaining)
+        .exec();
+    }
+
+    const items = [...sameCityDocs, ...fallbackDocs].map(formatSafeHostel);
+
+    return apiSuccess({ items }, "Related hostels retrieved successfully.");
   } catch (error) {
     return handleError(error, operation);
   }

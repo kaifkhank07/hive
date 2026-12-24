@@ -62,14 +62,6 @@ InstituteSchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } }
 );
 
-if (
-  process.env.NODE_ENV !== "production" &&
-  mongoose.models.Institute &&
-  !mongoose.models.Institute.schema.path("image")
-) {
-  mongoose.deleteModel("Institute");
-}
-
 export const Institute: Model<IInstituteDocument> =
   (mongoose.models.Institute as Model<IInstituteDocument>) ||
   mongoose.model<IInstituteDocument>("Institute", InstituteSchema);

@@ -1,3 +1,11 @@
+export function getS3BucketName(): string | undefined {
+  const mode = (process.env.APP_ENV || "development").trim().toLowerCase();
+  if (mode === "production") {
+    return process.env.AWS_S3_BUCKET_NAME?.trim() || undefined;
+  }
+  return process.env.AWS_S3_TESTING_BUCKET_NAME?.trim() || undefined;
+}
+
 function buildS3Url(key: string): string | null {
   const cleanKey = key.replace(/^\/+/, "");
   const encodedKey = cleanKey
@@ -14,7 +22,7 @@ function buildS3Url(key: string): string | null {
     return `https://${domain}/${encodedKey}`;
   }
 
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = getS3BucketName();
 
   const region = process.env.AWS_REGION;
 
