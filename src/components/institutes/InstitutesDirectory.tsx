@@ -112,7 +112,7 @@ export default function InstitutesDirectory() {
         <div className="space-y-4">
           <Eyebrow text="Institutes" />
 
-          <h1 className="max-w-4xl font-unbounded text-4xl font-bold leading-[1.15] tracking-tight text-black sm:text-5xl lg:text-7xl">
+          <h1 className="max-w-[60rem] font-unbounded text-4xl font-bold leading-[1.15] tracking-tight text-black sm:text-5xl lg:text-7xl">
             Your campus is{" "}
             <span className="inline-block rounded-xl bg-yellow px-3.5 py-0.5 text-black sm:rounded-2xl">
               closer

@@ -23,7 +23,7 @@ interface PartnerTrack {
   orgLabel: string;
   orgPlaceholder: string;
   benefits: { title: string; detail: string }[];
-  imageKey: "day1" | "hostel1" | "rent3";
+  imageKey: "track1" | "track2" | "track3";
 }
 
 const partnerTracks: PartnerTrack[] = [
@@ -56,7 +56,7 @@ const partnerTracks: PartnerTrack[] = [
         detail: "Mentors, events and workshops for your students.",
       },
     ],
-    imageKey: "day1",
+    imageKey: "track1",
   },
   {
     key: "landlords",
@@ -87,7 +87,7 @@ const partnerTracks: PartnerTrack[] = [
         detail: "Backed by 24+ partner colleges across 5 cities.",
       },
     ],
-    imageKey: "hostel1",
+    imageKey: "track2",
   },
   {
     key: "vendors",
@@ -118,7 +118,7 @@ const partnerTracks: PartnerTrack[] = [
         detail: "Grow as new Hive & Aurus chapters launch.",
       },
     ],
-    imageKey: "rent3",
+    imageKey: "track3",
   },
 ];
 

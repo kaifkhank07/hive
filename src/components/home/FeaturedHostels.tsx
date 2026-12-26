@@ -28,10 +28,10 @@ function formatLocationText(hostel: SafeHostel): string {
   const rawLocality = hostel.location?.locality;
   const localityNames = Array.isArray(rawLocality)
     ? rawLocality
-        .map((loc) =>
-          loc && typeof loc === "object" && "name" in loc ? loc.name : ""
-        )
-        .filter(Boolean)
+      .map((loc) =>
+        loc && typeof loc === "object" && "name" in loc ? loc.name : ""
+      )
+      .filter(Boolean)
     : rawLocality && typeof rawLocality === "object" && "name" in rawLocality
       ? [rawLocality.name]
       : [];
@@ -47,7 +47,8 @@ function formatNearbyText(hostel: SafeHostel): string {
       const name =
         inst && typeof inst === "object" && "name" in inst ? inst.name : "";
       if (!name) return "";
-      return entry.distance ? `${name} (${entry.distance})` : name;
+      // return entry.distance ? `${name} (${entry.distance})` : name;
+      return name;
     })
     .filter(Boolean);
 
@@ -100,11 +101,10 @@ export default function FeaturedHostels() {
                 key={option}
                 type="button"
                 onClick={() => setFilter(option)}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                  filter === option
-                    ? "bg-black text-white"
-                    : "text-brown hover:text-black"
-                }`}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${filter === option
+                  ? "bg-black text-white"
+                  : "text-brown hover:text-black"
+                  }`}
               >
                 {option}
               </button>

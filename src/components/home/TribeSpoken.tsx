@@ -38,6 +38,13 @@ const topRowTestimonials: Testimonial[] = [
     location: "Mumbai",
     initial: "P",
   },
+  {
+    quote:
+      "Our property manager at Skyee always kept us in the loop.",
+    name: "Jay Kriplani",
+    location: "Noida",
+    initial: "J",
+  },
 ];
 
 const bottomRowTestimonials: Testimonial[] = [
@@ -68,6 +75,13 @@ const bottomRowTestimonials: Testimonial[] = [
     name: "Zara Lokhandwala",
     location: "Bayside Mumbai",
     initial: "Z",
+  },
+  {
+    quote:
+      "I was nervous about moving in, but the Bayside team made me feel at home from day one.",
+    name: "Preeti Kuber",
+    location: "Bayside",
+    initial: "P",
   },
 ];
 

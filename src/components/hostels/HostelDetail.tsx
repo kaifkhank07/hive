@@ -364,16 +364,16 @@ export default function HostelDetail({ slug }: { slug: string }) {
   const breadcrumbItems = [
     { label: "Home", href: "/" },
     { label: "Hostels", href: "/hostel-listing" },
-    ...(cityInfo.name
-      ? [
-        {
-          label: cityInfo.name,
-          href: cityInfo.slug
-            ? `/hostel-listing?city=${encodeURIComponent(cityInfo.slug)}`
-            : "/hostel-listing",
-        },
-      ]
-      : []),
+    // ...(cityInfo.name
+    //   ? [
+    //     {
+    //       label: cityInfo.name,
+    //       href: cityInfo.slug
+    //         ? `/hostel-listing?city=${encodeURIComponent(cityInfo.slug)}`
+    //         : "/hostel-listing",
+    //     },
+    //   ]
+    //   : []),
     { label: hostel.title },
   ];
 

@@ -453,7 +453,7 @@ function HeroCollage({ className = "" }: { className?: string }) {
               letterSpacing="2"
             >
               <textPath href={`#${circlePathId}`} startOffset="0%">
-                10,000+ STUDENTS • 19 HOSTELS • 8 CITIES •
+                10,000+ STUDENTS • 19 HOSTELS • 5 CITIES •
               </textPath>
             </text>
             <polygon

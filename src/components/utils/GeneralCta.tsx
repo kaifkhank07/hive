@@ -9,27 +9,27 @@ import EnquiryModal from "../shared/EnquiryModal";
 
 export type CtaButton =
   | {
-      type: "link";
-      label: string;
-      href: string;
-      variant?: "primary" | "outline";
-      className?: string;
-    }
+    type: "link";
+    label: string;
+    href: string;
+    variant?: "primary" | "outline";
+    className?: string;
+  }
   | {
-      type: "button";
-      label: string;
-      onClick?: () => void;
-      buttonType?: "button" | "submit" | "reset";
-      variant?: "primary" | "outline";
-      className?: string;
-    }
+    type: "button";
+    label: string;
+    onClick?: () => void;
+    buttonType?: "button" | "submit" | "reset";
+    variant?: "primary" | "outline";
+    className?: string;
+  }
   | {
-      type: "modal";
-      label: string;
-      modal: "schedule-visit" | "enquiry";
-      variant?: "primary" | "outline";
-      className?: string;
-    };
+    type: "modal";
+    label: string;
+    modal: "schedule-visit" | "enquiry";
+    variant?: "primary" | "outline";
+    className?: string;
+  };
 
 interface GeneralCtaProps {
   text: string;

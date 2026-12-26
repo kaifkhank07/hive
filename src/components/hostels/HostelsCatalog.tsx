@@ -354,12 +354,12 @@ export default function HostelsCatalog() {
                 : "Find a Hive you'll call"
             }
             secondText="home."
-            className="max-w-4xl"
+            className="max-w-3xl"
             secondTextClassName="mt-1 inline-block rounded-xl bg-yellow px-3.5 py-0.5 text-black sm:rounded-2xl"
           />
           <Description
             text="Pick a city, filter by college, budget, room type and amenities. Every Hive comes furnished, with meals, Wi-Fi and laundry in the rent."
-            className="max-w-2xl"
+            className="max-w-xl"
           />
 
           {/* City Pills */}
@@ -367,17 +367,15 @@ export default function HostelsCatalog() {
             <button
               type="button"
               onClick={() => setSelectedCity("all")}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
-                selectedCity === "all"
-                  ? "border-black bg-black text-white"
-                  : "border-black/30 bg-white text-black hover:border-black"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${selectedCity === "all"
+                ? "border-black bg-black text-white"
+                : "border-black/30 bg-white text-black hover:border-black"
+                }`}
             >
               <span>All cities</span>
               <span
-                className={`text-[11px] ${
-                  selectedCity === "all" ? "text-yellow" : "text-brown/70"
-                }`}
+                className={`text-[11px] ${selectedCity === "all" ? "text-yellow" : "text-brown/70"
+                  }`}
               >
                 {totalHostelsCount}
               </span>
@@ -392,19 +390,17 @@ export default function HostelsCatalog() {
                   type="button"
                   disabled={isDisabled}
                   onClick={() => !isDisabled && setSelectedCity(item.slug)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
-                    isActive
-                      ? "border-black bg-black text-white"
-                      : isDisabled
-                        ? "cursor-not-allowed border-beige bg-white/60 text-brown/60"
-                        : "cursor-pointer border-black/30 bg-white text-black hover:border-black"
-                  }`}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${isActive
+                    ? "border-black bg-black text-white"
+                    : isDisabled
+                      ? "cursor-not-allowed border-beige bg-white/60 text-brown/60"
+                      : "cursor-pointer border-black/30 bg-white text-black hover:border-black"
+                    }`}
                 >
                   <span>{item.name}</span>
                   <span
-                    className={`text-[11px] ${
-                      isActive ? "text-yellow" : "text-brown/70"
-                    }`}
+                    className={`text-[11px] ${isActive ? "text-yellow" : "text-brown/70"
+                      }`}
                   >
                     {item.hostelCount > 0 ? item.hostelCount : "Soon"}
                   </span>
@@ -589,11 +585,10 @@ function FilterSidebar({
               key={option}
               type="button"
               onClick={() => setGender(option)}
-              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                gender === option
-                  ? "bg-black text-white"
-                  : "border border-beige bg-ivory text-brown hover:text-black"
-              }`}
+              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${gender === option
+                ? "bg-black text-white"
+                : "border border-beige bg-ivory text-brown hover:text-black"
+                }`}
             >
               {option}
             </button>
@@ -629,9 +624,8 @@ function FilterSidebar({
           step={500}
           value={maxBudget ?? 55000}
           onChange={(e) => setMaxBudget(Number(e.target.value))}
-          className={`w-full cursor-pointer accent-yellow ${
-            maxBudget === null ? "opacity-55" : ""
-          }`}
+          className={`w-full cursor-pointer accent-yellow ${maxBudget === null ? "opacity-55" : ""
+            }`}
         />
         <div className="flex justify-between text-[10px] text-brown/75">
           <span>₹14k</span>

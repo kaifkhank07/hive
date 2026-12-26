@@ -1,40 +1,43 @@
-
 "use client";
 
 const features = [
-    "Meals included",
-    "High-speed Wi-Fi",
-    "In-house gym",
-    "Laundry",
-    "Room cleaning",
-    "24/7 Security",
+  "Meals included",
+  "High-speed Wi-Fi",
+  "In-house gym",
+  "Laundry",
+  "Room cleaning",
+  "Game zone",
+  "Career guidance",
+  "App support",
+  "Rooftop dining",
+  "24/7 Security",
 ];
 
 export default function FeatureMarquee() {
-    return (
-        <section className="w-full overflow-hidden py-6 sm:py-8 lg:py-14">
-            <div className="marquee-wrapper relative w-full -rotate-1 border-y border-black bg-yellow py-3 lg:py-5">
-                <div className="animate-marquee flex w-max items-center">
-                    {[...features, ...features, ...features, ...features].map(
-                        (item, index) => (
-                            <div
-                                key={index}
-                                className="flex shrink-0 items-center gap-6 px-3 sm:gap-8 sm:px-5"
-                            >
-                                <span className="whitespace-nowrap font-unbounded text-lg font-bold text-black sm:text-2xl">
-                                    {item}
-                                </span>
+  return (
+    <section className="w-full overflow-hidden py-6 sm:py-8 lg:py-14">
+      <div className="marquee-wrapper relative w-full -rotate-1 border-y border-black bg-yellow py-3 lg:py-5">
+        <div className="animate-marquee flex w-max items-center">
+          {[...features, ...features, ...features, ...features].map(
+            (item, index) => (
+              <div
+                key={index}
+                className="flex shrink-0 items-center gap-6 px-3 sm:gap-8 sm:px-5"
+              >
+                <span className="whitespace-nowrap font-unbounded text-lg font-bold text-black sm:text-2xl">
+                  {item}
+                </span>
 
-                                <span className="text-lg font-bold text-black sm:text-xl">
-                                    +
-                                </span>
-                            </div>
-                        )
-                    )}
-                </div>
-            </div>
+                <span className="text-lg font-bold text-black sm:text-xl">
+                  +
+                </span>
+              </div>
+            )
+          )}
+        </div>
+      </div>
 
-            <style jsx>{`
+      <style jsx>{`
         @keyframes marquee {
           from {
             transform: translateX(0);
@@ -59,6 +62,6 @@ export default function FeatureMarquee() {
           }
         }
       `}</style>
-        </section>
-    );
+    </section>
+  );
 }

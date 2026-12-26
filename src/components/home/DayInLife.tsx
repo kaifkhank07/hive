@@ -41,9 +41,15 @@ const dayMoments: DayMoment[] = [
   },
   {
     time: "21:00",
-    title: "Rooftop nights",
-    description: "City lights, good music, great company.",
+    title: "Rooftop dinner",
+    description: "City lights, good food, better company.",
     image: assets.day5,
+  },
+  {
+    time: "23:30",
+    title: "Fairy-light talks",
+    description: "The conversations you’ll remember.",
+    image: assets.day6,
   },
 ];
 

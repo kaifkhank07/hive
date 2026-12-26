@@ -105,7 +105,7 @@ export default function HiveAppSection() {
                 Hi Riya
               </p>
               <p className="mt-0.5 text-[12px] text-brown">
-                Vile Parle West &middot; Room 304
+                Della By Hive &middot; Room 204
               </p>
 
               <button
