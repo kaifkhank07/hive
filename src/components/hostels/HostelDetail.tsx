@@ -299,7 +299,9 @@ export default function HostelDetail({ slug }: { slug: string }) {
       : "";
 
   const amenitiesList = getNamedItemsWithImage(hostel.amenities);
-  const roomsList = getNamedItemsWithImage(hostel.room).map((r) => r.name);
+  const occupanciesList = getNamedItemsWithImage(hostel.occupancy).map(
+    (o) => o.name
+  );
   const servicesList = getNamedItemsWithImage(hostel.services);
 
   const institutesList = (hostel.institute || [])
@@ -500,13 +502,13 @@ export default function HostelDetail({ slug }: { slug: string }) {
             )}
 
             {/* Room Types */}
-            {roomsList.length > 0 && (
+            {occupanciesList.length > 0 && (
               <div className="space-y-2">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Room types
                 </h2>
                 <p className="text-[15px] sm:text-[17px] text-brown">
-                  {roomsList.join(", ")} room types &mdash; our team shares
+                  {occupanciesList.join(", ")} room types &mdash; our team shares
                   current availability and prices on a call.
                 </p>
               </div>

@@ -70,7 +70,7 @@ export default function InstitutesDirectory() {
         eyebrow: instLabel,
         ctaLabel: `See ${group.city} hostels`,
         href: group.citySlug
-          ? `/hostel-listing?city=${encodeURIComponent(group.citySlug)}`
+          ? `/hostel-listing/${encodeURIComponent(group.citySlug)}`
           : "/hostel-listing",
         nearbyText: group.city,
         institutes: group.institutes,

@@ -340,7 +340,7 @@ export default function HostelDetails({
               )}
             </div>
 
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Icon name="door" size={12} /> Room Configurations ({hostel.room?.length || 0})
               </span>
@@ -364,68 +364,7 @@ export default function HostelDetails({
               ) : (
                 <p className="text-xs text-slate-400 italic">No rooms configured.</p>
               )}
-            </div>
-          </div>
-
-          {/* Services & Nearby Institutes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Icon name="flow" size={12} /> Services Provided ({hostel.services?.length || 0})
-              </span>
-              {hostel.services && hostel.services.length > 0 ? (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {hostel.services.map((serv, idx) => {
-                    const name =
-                      typeof serv === "object" && serv !== null
-                        ? (serv as SafeService).name
-                        : String(serv);
-                    return (
-                      <span
-                        key={idx}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800"
-                      >
-                        {name}
-                      </span>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 italic">No services listed.</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Icon name="school" size={12} /> Nearby Institutes ({hostel.institute?.length || 0})
-              </span>
-              {hostel.institute && hostel.institute.length > 0 ? (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {hostel.institute.map((entry, idx) => {
-                    const inst = entry.institute;
-                    const name =
-                      typeof inst === "object" && inst !== null
-                        ? (inst as SafeInstitute).name
-                        : String(inst);
-                    return (
-                      <span
-                        key={idx}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
-                      >
-                        <span>{name}</span>
-                        {entry.distance ? (
-                          <span className="text-[11px] font-medium text-slate-500">
-                            ({entry.distance})
-                          </span>
-                        ) : null}
-                      </span>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 italic">No nearby institutes selected.</p>
-              )}
-            </div>
+            </div> */}
           </div>
 
           {/* Included Amenities */}
@@ -453,6 +392,67 @@ export default function HostelDetails({
               </div>
             ) : (
               <p className="text-xs text-slate-400 italic">No amenities specified.</p>
+            )}
+          </div>
+
+          {/* Services Provided */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Icon name="flow" size={12} /> Services Provided ({hostel.services?.length || 0})
+            </span>
+            {hostel.services && hostel.services.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {hostel.services.map((serv, idx) => {
+                  const name =
+                    typeof serv === "object" && serv !== null
+                      ? (serv as SafeService).name
+                      : String(serv);
+                  return (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2 text-xs font-semibold text-slate-800"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="truncate">{name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 italic">No services listed.</p>
+            )}
+          </div>
+
+          {/* Nearby Institutes */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Icon name="school" size={12} /> Nearby Institutes ({hostel.institute?.length || 0})
+            </span>
+            {hostel.institute && hostel.institute.length > 0 ? (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {hostel.institute.map((entry, idx) => {
+                  const inst = entry.institute;
+                  const name =
+                    typeof inst === "object" && inst !== null
+                      ? (inst as SafeInstitute).name
+                      : String(inst);
+                  return (
+                    <span
+                      key={idx}
+                      className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
+                    >
+                      <span>{name}</span>
+                      {entry.distance ? (
+                        <span className="text-[11px] font-medium text-slate-500">
+                          ({entry.distance})
+                        </span>
+                      ) : null}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 italic">No nearby institutes selected.</p>
             )}
           </div>
 

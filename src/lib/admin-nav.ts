@@ -10,6 +10,8 @@ export interface AdminNavItem {
 export const adminNav: AdminNavItem[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: "grid", section: "Home", mobile: true },
   { href: "/admin/cities", label: "Cities", icon: "building", section: "Master Management", mobile: true },
+  { href: "/admin/localities", label: "Localities", icon: "pin", mobile: true },
+  { href: "/admin/institutes", label: "Institutes", icon: "school", mobile: true },
   { href: "/admin/occupancies", label: "Occupancies", icon: "bed", mobile: true },
   { href: "/admin/amenities", label: "Amenities", icon: "flow", mobile: true },
   { href: "/admin/services", label: "Services", icon: "cog", mobile: true },

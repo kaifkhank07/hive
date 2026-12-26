@@ -7,7 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:admin": "tsx scripts/seed-admin.ts"
+    "seed:admin": "tsx scripts/seed-admin.ts",
+    "seed:amenities": "tsx scripts/seed-amenities.ts",
+    "seed:occupancies": "tsx scripts/seed-occupancies.ts",
+    "seed:services": "tsx scripts/seed-services.ts",
+    "seed:room-types": "tsx scripts/seed-room-types.ts",
+    "seed:rent-frequencies": "tsx scripts/seed-rent-frequencies.ts",
+    "seed:cities": "tsx scripts/seed-cities.ts",
+    "seed:localities": "tsx scripts/seed-localities.ts",
+    "seed:institutes": "tsx scripts/seed-institutes.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1195.0",

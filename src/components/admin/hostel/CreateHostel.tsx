@@ -218,10 +218,13 @@ export default function CreateHostel({
     loadInstitutesForCity,
   ]);
 
-  // Set default rent frequency when list loads
+  // Set default rent frequency ("Monthly" preferred) when list loads
   useEffect(() => {
     if (!rentFrequencyId && rentFrequencies.length > 0) {
-      const activeOne = rentFrequencies.find((rf) => rf.isActive);
+      const activeOne =
+        rentFrequencies.find(
+          (rf) => rf.isActive && rf.name.trim().toLowerCase() === "monthly"
+        ) || rentFrequencies.find((rf) => rf.isActive);
       if (activeOne) {
         const rafId = requestAnimationFrame(() => {
           setRentFrequencyId(activeOne.id);
@@ -693,10 +696,10 @@ export default function CreateHostel({
         isPage
           ? undefined
           : (e) => {
-              if (e.target === e.currentTarget && !isSubmitting) {
-                onClose();
-              }
+            if (e.target === e.currentTarget && !isSubmitting) {
+              onClose();
             }
+          }
       }
     >
       {isPage && (
@@ -764,11 +767,10 @@ export default function CreateHostel({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as HostelTab)}
-                className={`px-3.5 py-2.5 rounded-t-xl text-xs font-bold transition-all flex items-center gap-2 border-b-2 cursor-pointer whitespace-nowrap ${
-                  isActiveTab
-                    ? "border-orange-500 text-orange-600 bg-white shadow-2xs"
-                    : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60"
-                }`}
+                className={`px-3.5 py-2.5 rounded-t-xl text-xs font-bold transition-all flex items-center gap-2 border-b-2 cursor-pointer whitespace-nowrap ${isActiveTab
+                  ? "border-orange-500 text-orange-600 bg-white shadow-2xs"
+                  : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60"
+                  }`}
               >
                 <Icon name={tab.icon} size={13} />
                 <span>{tab.label}</span>
@@ -862,16 +864,14 @@ export default function CreateHostel({
                         key={type}
                         type="button"
                         onClick={() => setTenantType(type)}
-                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-2 ${
-                          isSelected
-                            ? "bg-orange-500 text-white border-orange-600 shadow-2xs"
-                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                        }`}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-2 ${isSelected
+                          ? "bg-orange-500 text-white border-orange-600 shadow-2xs"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                          }`}
                       >
                         <span
-                          className={`w-2.5 h-2.5 rounded-full border ${
-                            isSelected ? "bg-white border-white" : "bg-slate-200 border-slate-300"
-                          }`}
+                          className={`w-2.5 h-2.5 rounded-full border ${isSelected ? "bg-white border-white" : "bg-slate-200 border-slate-300"
+                            }`}
                         />
                         <span className="capitalize">{type}</span>
                       </button>
@@ -880,7 +880,7 @@ export default function CreateHostel({
                 </div>
               </FormField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Rating Stars (0 to 5)" hint="e.g. 4.9">
                   <TextInput
                     type="number"
@@ -908,7 +908,7 @@ export default function CreateHostel({
                     disabled={isSubmitting}
                   />
                 </FormField>
-              </div>
+              </div> */}
 
               <FormField
                 label="Description *"
@@ -998,11 +998,10 @@ export default function CreateHostel({
                       return (
                         <div
                           key={locId}
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs transition ${
-                            isMain
-                              ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold shadow-xs"
-                              : "bg-slate-100 text-slate-700 border border-slate-200 font-medium"
-                          }`}
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs transition ${isMain
+                            ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold shadow-xs"
+                            : "bg-slate-100 text-slate-700 border border-slate-200 font-medium"
+                            }`}
                         >
                           {isMain ? (
                             <span className="text-[9px] bg-amber-500 text-white px-1 py-0.2 rounded font-black tracking-wide">
@@ -1067,13 +1066,12 @@ export default function CreateHostel({
                       return (
                         <div
                           key={loc.id}
-                          className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-1.5 transition ${
-                            isMain
-                              ? "bg-amber-50/90 border-amber-300 text-amber-950 font-bold shadow-xs"
-                              : isSelected
-                                ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
-                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
+                          className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between gap-1.5 transition ${isMain
+                            ? "bg-amber-50/90 border-amber-300 text-amber-950 font-bold shadow-xs"
+                            : isSelected
+                              ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            }`}
                         >
                           <button
                             type="button"
@@ -1081,13 +1079,12 @@ export default function CreateHostel({
                             className="flex items-center gap-2 flex-1 min-w-0 text-left cursor-pointer"
                           >
                             <span
-                              className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                                isMain
-                                  ? "bg-amber-500 border-amber-500 text-white"
-                                  : isSelected
-                                    ? "bg-orange-500 border-orange-500 text-white"
-                                    : "border-slate-300 bg-white"
-                              }`}
+                              className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${isMain
+                                ? "bg-amber-500 border-amber-500 text-white"
+                                : isSelected
+                                  ? "bg-orange-500 border-orange-500 text-white"
+                                  : "border-slate-300 bg-white"
+                                }`}
                             >
                               {isSelected && <span className="text-[9px]">✓</span>}
                             </span>
@@ -1174,11 +1171,10 @@ export default function CreateHostel({
                       return (
                         <div
                           key={inst.id}
-                          className={`p-2.5 rounded-xl border text-xs transition flex flex-col gap-2 ${
-                            isSelected
-                              ? "bg-orange-50 border-orange-300 text-orange-950"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
+                          className={`p-2.5 rounded-xl border text-xs transition flex flex-col gap-2 ${isSelected
+                            ? "bg-orange-50 border-orange-300 text-orange-950"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            }`}
                         >
                           <button
                             type="button"
@@ -1186,11 +1182,10 @@ export default function CreateHostel({
                             className="font-semibold flex items-center gap-2 text-left cursor-pointer w-full"
                           >
                             <span
-                              className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                                isSelected
-                                  ? "bg-orange-500 border-orange-500 text-white"
-                                  : "border-slate-300 bg-white"
-                              }`}
+                              className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${isSelected
+                                ? "bg-orange-500 border-orange-500 text-white"
+                                : "border-slate-300 bg-white"
+                                }`}
                             >
                               {isSelected && <span className="text-[9px]">✓</span>}
                             </span>
@@ -1338,18 +1333,16 @@ export default function CreateHostel({
                         key={occ.id}
                         type="button"
                         onClick={() => handleToggleOccupancy(occ.id)}
-                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
-                          isSelected
-                            ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                        }`}
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${isSelected
+                          ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          }`}
                       >
                         <span
-                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                            isSelected
-                              ? "bg-orange-500 border-orange-500 text-white"
-                              : "border-slate-300 bg-white"
-                          }`}
+                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${isSelected
+                            ? "bg-orange-500 border-orange-500 text-white"
+                            : "border-slate-300 bg-white"
+                            }`}
                         >
                           {isSelected && <span className="text-[9px]">✓</span>}
                         </span>
@@ -1360,7 +1353,7 @@ export default function CreateHostel({
                 </div>
               </div>
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Room Configurations ({selectedRooms.length} Selected)
@@ -1407,6 +1400,53 @@ export default function CreateHostel({
                     );
                   })}
                 </div>
+              </div> */}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Included Amenities ({selectedAmenities.length} Selected)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedAmenities.length === amenities.length) {
+                        setSelectedAmenities([]);
+                      } else {
+                        setSelectedAmenities(amenities.map((a) => a.id));
+                      }
+                    }}
+                    className="text-xs text-orange-600 font-bold hover:underline cursor-pointer"
+                  >
+                    {selectedAmenities.length === amenities.length ? "Deselect All" : "Select All"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
+                  {amenities.map((amenity) => {
+                    const isSelected = selectedAmenities.includes(amenity.id);
+                    return (
+                      <button
+                        key={amenity.id}
+                        type="button"
+                        onClick={() => handleToggleAmenity(amenity.id)}
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${isSelected
+                          ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          }`}
+                      >
+                        <span
+                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${isSelected
+                            ? "bg-orange-500 border-orange-500 text-white"
+                            : "border-slate-300 bg-white"
+                            }`}
+                        >
+                          {isSelected && <span className="text-[9px]">✓</span>}
+                        </span>
+                        <span className="truncate">{amenity.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -1436,71 +1476,20 @@ export default function CreateHostel({
                         key={serv.id}
                         type="button"
                         onClick={() => handleToggleService(serv.id)}
-                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
-                          isSelected
-                            ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                        }`}
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${isSelected
+                          ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          }`}
                       >
                         <span
-                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                            isSelected
-                              ? "bg-orange-500 border-orange-500 text-white"
-                              : "border-slate-300 bg-white"
-                          }`}
+                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${isSelected
+                            ? "bg-orange-500 border-orange-500 text-white"
+                            : "border-slate-300 bg-white"
+                            }`}
                         >
                           {isSelected && <span className="text-[9px]">✓</span>}
                         </span>
                         <span className="truncate">{serv.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Included Amenities ({selectedAmenities.length} Selected)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (selectedAmenities.length === amenities.length) {
-                        setSelectedAmenities([]);
-                      } else {
-                        setSelectedAmenities(amenities.map((a) => a.id));
-                      }
-                    }}
-                    className="text-xs text-orange-600 font-bold hover:underline cursor-pointer"
-                  >
-                    {selectedAmenities.length === amenities.length ? "Deselect All" : "Select All"}
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
-                  {amenities.map((amenity) => {
-                    const isSelected = selectedAmenities.includes(amenity.id);
-                    return (
-                      <button
-                        key={amenity.id}
-                        type="button"
-                        onClick={() => handleToggleAmenity(amenity.id)}
-                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
-                          isSelected
-                            ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span
-                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                            isSelected
-                              ? "bg-orange-500 border-orange-500 text-white"
-                              : "border-slate-300 bg-white"
-                          }`}
-                        >
-                          {isSelected && <span className="text-[9px]">✓</span>}
-                        </span>
-                        <span className="truncate">{amenity.name}</span>
                       </button>
                     );
                   })}

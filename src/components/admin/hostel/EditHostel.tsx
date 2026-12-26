@@ -927,7 +927,7 @@ export default function EditHostel({
                 </div>
               </FormField>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Rating Stars (0 to 5)">
                   <TextInput
                     type="number"
@@ -955,7 +955,7 @@ export default function EditHostel({
                     disabled={isSubmitting}
                   />
                 </FormField>
-              </div>
+              </div> */}
 
               <FormField label="Description *" error={clientErrors.description}>
                 <RichTextEditor
@@ -1280,7 +1280,7 @@ export default function EditHostel({
               </FormField>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormField label="Latitude" error={clientErrors.coordinates}>
+                <FormField label="Latitude (Optional)" error={clientErrors.coordinates}>
                   <TextInput
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
@@ -1288,7 +1288,7 @@ export default function EditHostel({
                     disabled={isSubmitting}
                   />
                 </FormField>
-                <FormField label="Longitude">
+                <FormField label="Longitude (Optional)">
                   <TextInput
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
@@ -1400,7 +1400,7 @@ export default function EditHostel({
                 </div>
               </div>
 
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Room Configurations ({selectedRooms.length} Selected)
@@ -1443,6 +1443,55 @@ export default function EditHostel({
                           {isSelected && <span className="text-[9px]">✓</span>}
                         </span>
                         <span className="truncate">{room.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div> */}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Included Amenities ({selectedAmenities.length} Selected)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedAmenities.length === amenities.length) {
+                        setSelectedAmenities([]);
+                      } else {
+                        setSelectedAmenities(amenities.map((a) => a.id));
+                      }
+                    }}
+                    className="text-xs text-orange-600 font-bold hover:underline cursor-pointer"
+                  >
+                    {selectedAmenities.length === amenities.length ? "Deselect All" : "Select All"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
+                  {amenities.map((amenity) => {
+                    const isSelected = selectedAmenities.includes(amenity.id);
+                    return (
+                      <button
+                        key={amenity.id}
+                        type="button"
+                        onClick={() => handleToggleAmenity(amenity.id)}
+                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
+                          isSelected
+                            ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span
+                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
+                            isSelected
+                              ? "bg-orange-500 border-orange-500 text-white"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        >
+                          {isSelected && <span className="text-[9px]">✓</span>}
+                        </span>
+                        <span className="truncate">{amenity.name}</span>
                       </button>
                     );
                   })}
@@ -1492,55 +1541,6 @@ export default function EditHostel({
                           {isSelected && <span className="text-[9px]">✓</span>}
                         </span>
                         <span className="truncate">{serv.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Included Amenities ({selectedAmenities.length} Selected)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (selectedAmenities.length === amenities.length) {
-                        setSelectedAmenities([]);
-                      } else {
-                        setSelectedAmenities(amenities.map((a) => a.id));
-                      }
-                    }}
-                    className="text-xs text-orange-600 font-bold hover:underline cursor-pointer"
-                  >
-                    {selectedAmenities.length === amenities.length ? "Deselect All" : "Select All"}
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1">
-                  {amenities.map((amenity) => {
-                    const isSelected = selectedAmenities.includes(amenity.id);
-                    return (
-                      <button
-                        key={amenity.id}
-                        type="button"
-                        onClick={() => handleToggleAmenity(amenity.id)}
-                        className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition text-left cursor-pointer ${
-                          isSelected
-                            ? "bg-orange-50 border-orange-300 text-orange-950 font-bold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        <span
-                          className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 border ${
-                            isSelected
-                              ? "bg-orange-500 border-orange-500 text-white"
-                              : "border-slate-300 bg-white"
-                          }`}
-                        >
-                          {isSelected && <span className="text-[9px]">✓</span>}
-                        </span>
-                        <span className="truncate">{amenity.name}</span>
                       </button>
                     );
                   })}
