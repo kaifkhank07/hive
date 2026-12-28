@@ -2,6 +2,9 @@ import { info_data } from "@/data/info";
 import Link from "next/link";
 
 export default function HeadOfficeSection() {
+  const map = `${info_data.location}${info_data.location.includes("?") ? "&" : "?"
+    }output=embed`;
+
   return (
     <section className="w-full py-6 sm:py-8 lg:py-12">
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
@@ -39,13 +42,14 @@ export default function HeadOfficeSection() {
           </div>
 
           {/* Right Embedded Map */}
-          <div className="h-[280px] w-full overflow-hidden bg-beige/40 sm:h-[340px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
+          <div className="relative h-[280px] w-full overflow-hidden bg-beige/40 sm:h-[340px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
             <iframe
               title="Colstay Limited - AURUS | HIVE"
-              src={info_data.map}
+              src={map}
               width="100%"
               height="100%"
               className="block h-full w-full border-0"
+              loading="lazy"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
             />
