@@ -2,13 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useAssets } from "@/data/assets";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
+import ScrollReveal from "../animation/ScrollReveal";
 import { useMasterStore } from "@/store/useMasterStore";
 import { useLeadStore } from "@/store/useLeadStore";
+import { getCurrentReturnPath, grantThankYouAccess } from "@/lib/thank-you";
 
 type PartnerKey = "universities" | "landlords" | "vendors";
 
@@ -125,6 +128,7 @@ const partnerTracks: PartnerTrack[] = [
 const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
 
 export default function PartnerWithUs() {
+  const router = useRouter();
   const assets = useAssets();
   const { publicCities, fetchPublicCities } = useMasterStore();
   const { createPublicEnquiry } = useLeadStore();
@@ -219,13 +223,24 @@ export default function PartnerWithUs() {
         return;
       }
 
+      const submittedName = fullName.trim();
+      const submittedCity = hostelCity.trim();
+
       setFullName("");
       setMobileNumber("");
       setEmail("");
       setHostelCity("");
       setGender("");
       setAgreed(false);
-      setSubmitted(true);
+      setSubmitted(false);
+
+      grantThankYouAccess({
+        type: "enquiry",
+        name: submittedName,
+        city: submittedCity,
+        returnTo: getCurrentReturnPath(),
+      });
+      router.push("/thank-you");
     } catch {
       setFormError("Something went wrong. Please try again.");
     } finally {
@@ -237,7 +252,7 @@ export default function PartnerWithUs() {
     <section className="w-full py-6 sm:py-8 lg:py-12">
       <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-20">
         {/* Top Header */}
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.08} className="space-y-4">
           <Eyebrow text="Partner with us" />
           <Heading
             firstText="Give your property the purpose it"
@@ -245,39 +260,46 @@ export default function PartnerWithUs() {
             className="max-w-5xl"
             secondTextClassName="mt-1 inline-block rounded-xl bg-yellow px-3.5 py-0.5 text-black sm:rounded-2xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* 3 Category Selector Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {partnerTracks.map((track) => {
-            const isActive = track.key === selectedKey;
-            return (
-              <button
-                key={track.key}
-                type="button"
-                onClick={() => {
-                  setSelectedKey(track.key);
-                  setSubmitted(false);
-                }}
-                className={`flex min-h-[120px] cursor-pointer flex-col justify-between rounded-3xl border p-5 text-left transition-colors sm:p-6 ${isActive
-                  ? "border-1.5 border-black bg-yellow text-black"
-                  : "border-1.5 border-beige bg-white text-black hover:border-black/40"
-                  }`}
-              >
-                <span className="text-[12px] sm:text-[14px] font-semibold text-black/65">
-                  {track.step}
-                </span>
-                <div className="mt-6 sm:mt-8">
-                  <p className="font-unbounded text-[20px] sm:text-[22px] font-bold text-black">
-                    {track.label}
-                  </p>
-                  <p className="mt-0.5 text-[14px] sm:text-[16px] text-black/75">
-                    {track.cardSubtitle}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
+          {
+            partnerTracks.map((track, index) => {
+              const isActive = track.key === selectedKey;
+              return (
+                <ScrollReveal
+                  key={track.key}
+                  delay={index * 0.06}
+                  duration={0.55}
+                  className="grid"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedKey(track.key);
+                      setSubmitted(false);
+                    }}
+                    className={`flex min-h-[120px] cursor-pointer flex-col justify-between rounded-3xl border p-5 text-left transition-colors sm:p-6 ${isActive
+                      ? "border-1.5 border-black bg-yellow text-black"
+                      : "border-1.5 border-beige bg-white text-black hover:border-black/40"
+                      }`}
+                  >
+                    <span className="text-[12px] sm:text-[14px] font-semibold text-black/65">
+                      {track.step}
+                    </span>
+                    <div className="mt-6 sm:mt-8">
+                      <p className="font-unbounded text-[20px] sm:text-[22px] font-bold text-black">
+                        {track.label}
+                      </p>
+                      <p className="mt-0.5 text-[14px] sm:text-[16px] text-black/75">
+                        {track.cardSubtitle}
+                      </p>
+                    </div>
+                  </button>
+                </ScrollReveal>
+              );
+            })}
         </div>
 
         {/* Details + Form */}
@@ -339,171 +361,173 @@ export default function PartnerWithUs() {
 
           {/* Right Form Card */}
           <div className="lg:sticky lg:top-28 lg:col-span-4">
-            <div className="rounded-[28px] border border-beige bg-white p-5 sm:p-7">
-              <h3 className="font-unbounded text-[20px] sm:text-[22px] font-bold text-black">
-                {activeTrack.formTitle}
-              </h3>
+            <ScrollReveal delay={0.15}>
+              <div className="rounded-[28px] border border-beige bg-white p-5 sm:p-7">
+                <h3 className="font-unbounded text-[20px] sm:text-[22px] font-bold text-black">
+                  {activeTrack.formTitle}
+                </h3>
 
-              {formError && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
-                >
-                  {formError}
-                </p>
-              )}
-
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                <div>
-                  <label
-                    htmlFor="partner-fullName"
-                    className="block text-[12px] font-semibold text-black"
+                {formError && (
+                  <p
+                    role="alert"
+                    className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
                   >
-                    Full Name <span className="text-black">*</span>
-                  </label>
-                  <input
-                    id="partner-fullName"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="Your full name"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="partner-mobileNumber"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Mobile Number <span className="text-black">*</span>
-                  </label>
-                  <input
-                    id="partner-mobileNumber"
-                    type="tel"
-                    required
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="+91"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="partner-email"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Email Address
-                  </label>
-                  <input
-                    id="partner-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="you@example.com"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="partner-city"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Hostel City <span className="text-black">*</span>
-                  </label>
-                  <select
-                    id="partner-city"
-                    required
-                    value={hostelCity}
-                    onChange={(e) => setHostelCity(e.target.value)}
-                    disabled={isSubmitting}
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
-                  >
-                    <option value="">Select Hostel City</option>
-                    {cityOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="partner-gender"
-                    className="block text-[12px] font-semibold text-black"
-                  >
-                    Gender<span className="text-black">*</span>
-                  </label>
-                  <select
-                    id="partner-gender"
-                    required
-                    value={gender}
-                    onChange={(e) =>
-                      setGender(e.target.value as "Girls" | "Boys")
-                    }
-                    disabled={isSubmitting}
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
-                  >
-                    <option value="">Select Girls or Boys</option>
-                    <option value="Girls">Girls</option>
-                    <option value="Boys">Boys</option>
-                  </select>
-                </div>
-
-                <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-brown">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    disabled={isSubmitting}
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-black"
-                  />
-                  <span>
-                    I agree to the{" "}
-                    <Link
-                      href="/terms-and-condition"
-                      className="font-medium text-black underline underline-offset-2"
-                    >
-                      terms
-                    </Link>{" "}
-                    and{" "}
-                    <Link
-                      href="/policy"
-                      className="font-medium text-black underline underline-offset-2"
-                    >
-                      privacy policy
-                    </Link>
-                    , and to be contacted by Hive Hostels.
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !agreed}
-                  className="w-full cursor-pointer rounded-full bg-black py-3 text-[12px] font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSubmitting ? "Sending..." : "Send - we'll call within 48 hours"}
-                </button>
-
-                {submitted && (
-                  <p className="rounded-2xl bg-cream px-4 py-2.5 text-center text-[12px] font-medium text-black">
-                    Enquiry received! Our Hive Hostels team will reach out to
-                    you shortly.
+                    {formError}
                   </p>
                 )}
-              </form>
-            </div>
+
+                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="partner-fullName"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Full Name <span className="text-black">*</span>
+                    </label>
+                    <input
+                      id="partner-fullName"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="Your full name"
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="partner-mobileNumber"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Mobile Number <span className="text-black">*</span>
+                    </label>
+                    <input
+                      id="partner-mobileNumber"
+                      type="tel"
+                      required
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="+91"
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="partner-email"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Email Address
+                    </label>
+                    <input
+                      id="partner-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isSubmitting}
+                      placeholder="you@example.com"
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="partner-city"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Hostel City <span className="text-black">*</span>
+                    </label>
+                    <select
+                      id="partner-city"
+                      required
+                      value={hostelCity}
+                      onChange={(e) => setHostelCity(e.target.value)}
+                      disabled={isSubmitting}
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                    >
+                      <option value="">Select Hostel City</option>
+                      {cityOptions.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="partner-gender"
+                      className="block text-[12px] font-semibold text-black"
+                    >
+                      Gender<span className="text-black">*</span>
+                    </label>
+                    <select
+                      id="partner-gender"
+                      required
+                      value={gender}
+                      onChange={(e) =>
+                        setGender(e.target.value as "Girls" | "Boys")
+                      }
+                      disabled={isSubmitting}
+                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                    >
+                      <option value="">Select Girls or Boys</option>
+                      <option value="Girls">Girls</option>
+                      <option value="Boys">Boys</option>
+                    </select>
+                  </div>
+
+                  <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-brown">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      disabled={isSubmitting}
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-black"
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <Link
+                        href="/terms-and-condition"
+                        className="font-medium text-black underline underline-offset-2"
+                      >
+                        terms
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/policy"
+                        className="font-medium text-black underline underline-offset-2"
+                      >
+                        privacy policy
+                      </Link>
+                      , and to be contacted by Hive Hostels.
+                    </span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !agreed}
+                    className="w-full cursor-pointer rounded-full bg-black py-3 text-[12px] font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Sending..." : "Send - we'll call within 48 hours"}
+                  </button>
+
+                  {submitted && (
+                    <p className="rounded-2xl bg-cream px-4 py-2.5 text-center text-[12px] font-medium text-black">
+                      Enquiry received! Our Hive Hostels team will reach out to
+                      you shortly.
+                    </p>
+                  )}
+                </form>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
-      </div>
-    </section>
+      </div >
+    </section >
   );
 }

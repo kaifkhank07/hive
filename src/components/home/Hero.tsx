@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
+import ScrollReveal from "../animation/ScrollReveal";
+import RotateMotion from "../animation/RotateMotion";
+import FloatMotion from "../animation/FloatMotion";
 import { useAssets } from "@/data/assets";
 import { useMasterStore } from "@/store/useMasterStore";
 
@@ -114,7 +117,7 @@ export default function Hero() {
     <section className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
       <div className="w-full max-w-width mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:px-12">
         {/* Left Content */}
-        <div className="space-y-6 sm:space-y-8">
+        <ScrollReveal className="space-y-6 sm:space-y-8" stagger={0.08}>
           {/* Announcement Pill */}
           <div className="inline-flex items-center gap-2.5 rounded-full border border-beige bg-white/80 p-1.5 pr-4">
             <span className="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-yellow">
@@ -377,7 +380,7 @@ export default function Hero() {
               <span aria-hidden="true">&rarr;</span>
             </button>
           </form>
-        </div>
+        </ScrollReveal>
 
         {/* Right Collage */}
         <HeroCollage className="hidden lg:block" />
@@ -394,31 +397,45 @@ function HeroCollage({ className = "" }: { className?: string }) {
     <div className={`relative lg:pl-8 ${className}`}>
       {/* Outer Image Container */}
       <div className="max-w-lg mx-auto">
-        <div className="relative z-10 w-[62%] max-w-[295px] -rotate-6 rounded-[26px] bg-white p-1.5">
-          <div className="relative aspect-square w-full overflow-hidden rounded-[20px]">
-            <Image
-              src={assets.hero1}
-              alt="Furnished Hive Hostels bedroom"
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 640px) 62vw, 295px"
-            />
+        <FloatMotion
+          direction="up"
+          distance={10}
+          duration={3.2}
+          className="relative z-0 w-[62%] max-w-[295px]"
+        >
+          <div className="-rotate-6 rounded-[26px] bg-white p-1.5">
+            <div className="relative aspect-square w-full overflow-hidden rounded-[20px]">
+              <Image
+                src={assets.hero1}
+                alt="Furnished Hive Hostels bedroom"
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 640px) 62vw, 295px"
+              />
+            </div>
           </div>
-        </div>
+        </FloatMotion>
 
-        <div className="relative z-0 -mt-36 ml-auto w-[60%] max-w-[285px] rotate-3 rounded-[26px] bg-white p-1.5 sm:-mt-44">
-          <div className="relative aspect-[3/3.5] w-full overflow-hidden rounded-[20px]">
-            <Image
-              src={assets.hero2}
-              alt="Hive Hostels rooftop dining lounge"
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 640px) 60vw, 285px"
-            />
+        <FloatMotion
+          direction="down"
+          distance={10}
+          duration={3.2}
+          className="relative z-10 -mt-36 ml-auto w-[60%] max-w-[285px] sm:-mt-44"
+        >
+          <div className="rotate-3 rounded-[26px] bg-white p-1.5">
+            <div className="relative aspect-[3/3.5] w-full overflow-hidden rounded-[20px]">
+              <Image
+                src={assets.hero2}
+                alt="Hive Hostels rooftop dining lounge"
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 640px) 60vw, 285px"
+              />
+            </div>
           </div>
-        </div>
+        </FloatMotion>
       </div>
 
       {/* Bottom-left Floating Badges */}
@@ -434,33 +451,35 @@ function HeroCollage({ className = "" }: { className?: string }) {
         </div>
 
         {/* Circular Stats Stamp */}
-        <div className="-ml-6 flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-black sm:h-36 sm:w-36">
-          <svg
-            viewBox="0 0 140 140"
-            className="h-full w-full"
-            aria-label="10,000+ Students, 19 Hostels, 8 Cities"
-          >
-            <defs>
-              <path
-                id={circlePathId}
-                d="M 70,70 m -50,0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"
-              />
-            </defs>
-            <text
-              fill="var(--color-yellow)"
-              fontSize="9.5"
-              fontWeight="600"
-              letterSpacing="2"
+        <div className="-ml-8 flex h-36 w-36 shrink-0 items-center justify-center rounded-full bg-black sm:h-42 sm:w-42">
+          <RotateMotion direction="right" duration={18} className="h-full w-full">
+            <svg
+              viewBox="0 0 140 140"
+              className="h-full w-full"
+              aria-label="10,000+ Students, 19 Hostels, 8 Cities"
             >
-              <textPath href={`#${circlePathId}`} startOffset="0%">
-                10,000+ STUDENTS • 19 HOSTELS • 5 CITIES •
-              </textPath>
-            </text>
-            <polygon
-              points="70,51 86,60.5 86,79.5 70,89 54,79.5 54,60.5"
-              fill="var(--color-yellow)"
-            />
-          </svg>
+              <defs>
+                <path
+                  id={circlePathId}
+                  d="M 70,70 m -50,0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"
+                />
+              </defs>
+              <text
+                fill="var(--color-yellow)"
+                fontSize="9.5"
+                fontWeight="600"
+                letterSpacing="2"
+              >
+                <textPath href={`#${circlePathId}`} startOffset="0%">
+                  10,000+ STUDENTS • 19 HOSTELS • 5 CITIES •
+                </textPath>
+              </text>
+              <polygon
+                points="70,51 86,60.5 86,79.5 70,89 54,79.5 54,60.5"
+                fill="var(--color-yellow)"
+              />
+            </svg>
+          </RotateMotion>
         </div>
       </div>
     </div>

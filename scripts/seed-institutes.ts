@@ -18,24 +18,38 @@ interface InstituteSeedItem {
 
 const INSTITUTES_SEED_DATA: InstituteSeedItem[] = [
   // Mumbai
-  { name: "NMIMS Mumbai", citySlug: "mumbai", isActive: true },
-  { name: "Mithibai College", citySlug: "mumbai", isActive: true },
-  { name: "DJ Sanghvi College of Engineering", citySlug: "mumbai", isActive: true },
-  { name: "UPG College", citySlug: "mumbai", isActive: true },
   { name: "St. Xavier's College", citySlug: "mumbai", isActive: true },
+  { name: "HR College of Commerce", citySlug: "mumbai", isActive: true },
+  { name: "Raheja School of Architecture", citySlug: "mumbai", isActive: true },
+  { name: "Jai Hind College", citySlug: "mumbai", isActive: true },
+  { name: "Government Law College", citySlug: "mumbai", isActive: true },
+  { name: "Sydenham College", citySlug: "mumbai", isActive: true },
+  { name: "Wilson College", citySlug: "mumbai", isActive: true },
+  { name: "Sophia College", citySlug: "mumbai", isActive: true },
+  { name: "Mukesh Patel College of Engineering", citySlug: "mumbai", isActive: true },
+  { name: "NM College", citySlug: "mumbai", isActive: true },
+  { name: "UPG College", citySlug: "mumbai", isActive: true },
+  { name: "Mithibai College", citySlug: "mumbai", isActive: true },
+  { name: "KC College", citySlug: "mumbai", isActive: true },
+  { name: "ISME", citySlug: "mumbai", isActive: true },
+  { name: "ISDI", citySlug: "mumbai", isActive: true },
 
   // Noida
-  { name: "Amity University Noida", citySlug: "noida", isActive: true },
-  { name: "Jaypee Institute of Information Technology", citySlug: "noida", isActive: true },
+  { name: "Amity University", citySlug: "noida", isActive: true },
 
   // Ahmedabad
-  { name: "Ahmedabad University", citySlug: "ahmedabad", isActive: true },
-  { name: "Nirma University", citySlug: "ahmedabad", isActive: true },
+  { name: "GLS College", citySlug: "ahmedabad", isActive: true },
+  { name: "Silver Oak College of Engineering and Technology", citySlug: "ahmedabad", isActive: true },
+  { name: "St. Xavier's College, Ahmedabad", citySlug: "ahmedabad", isActive: true },
   { name: "CEPT University", citySlug: "ahmedabad", isActive: true },
+  { name: "Ahmedabad University", citySlug: "ahmedabad", isActive: true },
+  { name: "Gujarat University", citySlug: "ahmedabad", isActive: true },
+  { name: "HL College of Commerce", citySlug: "ahmedabad", isActive: true },
+  { name: "SMPIC", citySlug: "ahmedabad", isActive: true },
 
   // Pune
-  { name: "Symbiosis International University", citySlug: "pune", isActive: true },
-  { name: "MIT World Peace University", citySlug: "pune", isActive: true },
+  // { name: "Symbiosis International University", citySlug: "pune", isActive: true },
+  // { name: "MIT World Peace University", citySlug: "pune", isActive: true },
 
   // Jalandhar
   // { name: "Christ University", citySlug: "jalandhar", isActive: true },

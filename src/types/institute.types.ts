@@ -47,6 +47,7 @@ export interface PublicInstitute {
   slug: string;
   image?: IFileOption;
   city: string | SafeCity;
+  hostelCount: number;
 }
 
 export interface PublicInstituteQueryParams {

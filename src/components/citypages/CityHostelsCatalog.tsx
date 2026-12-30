@@ -5,7 +5,8 @@ import Breadcrumb from "../utils/Breadcrumb";
 import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
-import HostelCatalogCard from "./HostelCatalogCard";
+import HostelCatalogCard from "../hostels/HostelCatalogCard";
+import ScrollReveal from "../animation/ScrollReveal";
 import { useHostelStore } from "@/store/useHostelStore";
 import { useMasterStore } from "@/store/useMasterStore";
 import type { SafeHostel } from "@/types/hostel.types";
@@ -362,18 +363,18 @@ export default function CityHostelsCatalog({
             { label: "Hostels", href: "/hostel-listing" },
             ...(placeName
               ? [
-                  {
-                    label: cityName,
-                    href: `/hostel-listing/${encodeURIComponent(citySlug)}`,
-                  },
-                  { label: placeName },
-                ]
+                {
+                  label: cityName,
+                  href: `/hostel-listing/${encodeURIComponent(citySlug)}`,
+                },
+                { label: placeName },
+              ]
               : [{ label: cityName }]),
           ]}
         />
 
         {/* Page Header */}
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.08} delay={0.2} className="space-y-4">
           <Eyebrow text={`${categoryLabel} in ${locationDisplay}`} />
           <Heading
             firstText={`${categoryLabel} in`}
@@ -385,7 +386,7 @@ export default function CityHostelsCatalog({
             text={`Explore verified ${categoryLabel.toLowerCase()} in ${locationDisplay}. Every Hive comes furnished, with meals, Wi-Fi and laundry in the rent.`}
             className="max-w-2xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* Main 2-Column Catalog */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
@@ -465,8 +466,15 @@ export default function CityHostelsCatalog({
               </div>
             ) : filteredHostels.length > 0 ? (
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredHostels.map((hostel) => (
-                  <HostelCatalogCard key={hostel.id} hostel={hostel} />
+                {filteredHostels.map((hostel, index) => (
+                  <ScrollReveal
+                    key={hostel.id}
+                    delay={(index % 3) * 0.06}
+                    duration={0.55}
+                    className="grid"
+                  >
+                    <HostelCatalogCard hostel={hostel} />
+                  </ScrollReveal>
                 ))}
               </div>
             ) : (
@@ -564,11 +572,10 @@ function CityFilterSidebar({
               key={option}
               type="button"
               onClick={() => setGender(option)}
-              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
-                gender === option
+              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${gender === option
                   ? "bg-black text-white"
                   : "border border-beige bg-ivory text-brown hover:text-black"
-              }`}
+                }`}
             >
               {option}
             </button>
@@ -604,9 +611,8 @@ function CityFilterSidebar({
           step={500}
           value={maxBudget ?? 55000}
           onChange={(e) => setMaxBudget(Number(e.target.value))}
-          className={`w-full cursor-pointer accent-yellow ${
-            maxBudget === null ? "opacity-55" : ""
-          }`}
+          className={`w-full cursor-pointer accent-yellow ${maxBudget === null ? "opacity-55" : ""
+            }`}
         />
         <div className="flex justify-between text-[10px] text-brown/75">
           <span>₹14k</span>

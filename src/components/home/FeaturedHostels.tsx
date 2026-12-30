@@ -7,6 +7,7 @@ import Heading from "../utils/Heading";
 import Eyebrow from "../utils/Eyebrow";
 import { useHostelStore } from "@/store/useHostelStore";
 import type { SafeHostel, TenantType } from "@/types/hostel.types";
+import ScrollReveal from "../animation/ScrollReveal";
 
 type GenderFilter = "All" | "Girls" | "Boys";
 
@@ -82,7 +83,7 @@ export default function FeaturedHostels() {
 
   return (
     <section className="w-full px-4 py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto rounded-[32px] bg-cream px-6 sm:px-8 lg:px-16 py-10 sm:py-12 lg:py-16 space-y-6 sm:space-y-8 lg:space-y-10">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto rounded-[32px] bg-cream px-6 sm:px-8 lg:px-16 py-10 sm:py-12 lg:py-16 space-y-6 sm:space-y-8 lg:space-y-10">
         {/* Header Row */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -158,7 +159,7 @@ export default function FeaturedHostels() {
             See all hostels
           </Link>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

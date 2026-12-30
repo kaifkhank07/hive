@@ -1,3 +1,4 @@
+import ScrollReveal from "../animation/ScrollReveal";
 import Heading from "../utils/Heading";
 
 const milestones = [
@@ -31,7 +32,7 @@ export default function HowHiveGrew() {
   return (
     <section className="w-full px-4 py-6 sm:py-8 lg:py-14">
 
-      <div className="max-w-width mx-auto rounded-[32px] bg-dark-brown text-white px-6 sm:px-8 lg:px-16 py-10 sm:py-12 lg:py-16 space-y-6 sm:space-y-8 lg:space-y-10">
+      <ScrollReveal className="max-w-width mx-auto rounded-[32px] bg-dark-brown text-white px-6 sm:px-8 lg:px-16 py-10 sm:py-12 lg:py-16 space-y-6 sm:space-y-8 lg:space-y-10">
         <Heading
           firstText="How the hive"
           secondText="grew."
@@ -46,7 +47,7 @@ export default function HowHiveGrew() {
             className="pointer-events-none absolute top-3.5 right-0 left-0 hidden h-px bg-white/15 lg:block"
           />
 
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          <ScrollReveal stagger={0.08} delay={0.2} className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
             {milestones.map((item) => (
               <div key={item.year} className="relative">
                 {/* Hexagon Marker */}
@@ -69,10 +70,9 @@ export default function HowHiveGrew() {
                 </p>
               </div>
             ))}
-          </div>
+          </ScrollReveal>
         </div>
-        {/* </div> */}
-      </div>
+      </ScrollReveal>
     </section >
   );
 }

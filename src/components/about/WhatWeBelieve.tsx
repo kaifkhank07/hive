@@ -1,3 +1,4 @@
+import ScrollReveal from "../animation/ScrollReveal";
 import Heading from "../utils/Heading";
 
 interface BeliefItem {
@@ -32,15 +33,15 @@ const beliefs: BeliefItem[] = [
 export default function WhatWeBelieve() {
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
+      <ScrollReveal className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
         <Heading firstText="What we" secondText="believe." />
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
+        <ScrollReveal stagger={0.08} delay={0.2} className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
           {beliefs.map((item) => (
             <BeliefCard key={item.step} item={item} />
           ))}
-        </div>
-      </div>
+        </ScrollReveal>
+      </ScrollReveal>
     </section>
   );
 }

@@ -7,6 +7,8 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
+import ScrollReveal from "../animation/ScrollReveal";
+import AccordionList from "../utils/AccordionList";
 import Heading from "../utils/Heading";
 import { useCareerStore } from "@/store/useCareerStore";
 import { info_data } from "@/data/info";
@@ -140,7 +142,9 @@ export default function OpenTeamsSection() {
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Open Teams List */}
           <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-            <Heading firstText="Open teams." />
+            <ScrollReveal delay={0.06}>
+              <Heading firstText="Open teams." />
+            </ScrollReveal>
 
             {isLoadingPublicVacancies ? (
               <div className="divide-y divide-black/15 border-t border-b border-black/15">
@@ -170,73 +174,36 @@ export default function OpenTeamsSection() {
                 No open vacancies right now. Please check back soon.
               </div>
             ) : (
-              <div className="divide-y divide-black/15 border-t border-b border-black/15">
-                {publicVacancies.map((team) => {
-                  const isOpen = expandedVacancyId === team.id;
-                  return (
-                    <div key={team.id} className="py-4 sm:py-5">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleTeam(team.id)}
-                        className="flex w-full cursor-pointer flex-col items-start gap-2.5 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                      >
-                        <span className="font-unbounded text-[20px] sm:text-[24px] font-semibold text-black">
-                          {team.title}
-                        </span>
-
-                        <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:shrink-0 sm:justify-end sm:gap-3">
-                          {team.locations.length > 0 && (
-                            <span className="rounded-full border border-black/25 bg-white px-3 py-1 text-[12px] sm:text-[14px] font-medium text-brown">
-                              {team.locations.map((loc) => loc.city).join(" · ")}
-                            </span>
-                          )}
-                          <span
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-black/30 text-black transition-colors hover:bg-black hover:text-yellow"
-                            aria-label={isOpen ? "Collapse team" : "Expand team"}
-                          >
-                            {isOpen ? (
-                              <svg
-                                viewBox="0 0 24 24"
-                                className="h-3.5 w-3.5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M5 12h14" />
-                              </svg>
-                            ) : (
-                              <svg
-                                viewBox="0 0 24 24"
-                                className="h-3.5 w-3.5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M12 5v14M5 12h14" />
-                              </svg>
-                            )}
-                          </span>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <p className="mt-3 w-full text-sm leading-relaxed text-brown">
-                          {team.summary}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <AccordionList
+                openId={expandedVacancyId}
+                onToggle={handleToggleTeam}
+                className="divide-y divide-black/15 border-t border-b border-black/15"
+                itemClassName="py-4 sm:py-5"
+                buttonClassName="flex w-full cursor-pointer flex-col items-start gap-2.5 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                titleClassName="font-unbounded text-[20px] sm:text-[24px] font-semibold text-black"
+                rightGroupClassName="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:shrink-0 sm:justify-end sm:gap-3"
+                iconVariant="svg"
+                iconClassName="flex h-7 w-7 items-center justify-center rounded-full border border-black/30 text-black transition-colors hover:bg-black hover:text-yellow"
+                contentClassName="mt-3 w-full text-sm leading-relaxed text-brown"
+                expandLabel="Expand team"
+                collapseLabel="Collapse team"
+                items={publicVacancies.map((team) => ({
+                  id: team.id,
+                  title: team.title,
+                  meta:
+                    team.locations.length > 0 ? (
+                      <span className="rounded-full border border-black/25 bg-white px-3 py-1 text-[12px] sm:text-[14px] font-medium text-brown">
+                        {team.locations.map((loc) => loc.city).join(" · ")}
+                      </span>
+                    ) : undefined,
+                  content: <p>{team.summary}</p>,
+                }))}
+              />
             )}
           </div>
 
           {/* Right: Apply in a minute Form */}
-          <div className="lg:col-span-5 xl:col-span-4">
+          <ScrollReveal delay={0.15} className="lg:col-span-5 xl:col-span-4">
             <div className="rounded-[24px] bg-dark-brown p-6 text-white shadow-sm sm:p-7">
               <h3 className="font-unbounded text-lg font-bold text-white sm:text-xl">
                 Apply in a minute
@@ -421,7 +388,7 @@ export default function OpenTeamsSection() {
                 </form>
               )}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

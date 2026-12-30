@@ -5,6 +5,7 @@ import Link from "next/link";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
 import { useMasterStore } from "@/store/useMasterStore";
+import ScrollReveal from "../animation/ScrollReveal";
 
 export default function PickYourCity() {
   const {
@@ -33,7 +34,7 @@ export default function PickYourCity() {
 
   return (
     <section className="w-full px-4 sm:px-6 lg:px-20 py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto space-y-6 sm:space-y-8 lg:space-y-10">
         {/* Header Row */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <Heading firstText="Pick your" secondText="city." />
@@ -108,7 +109,7 @@ export default function PickYourCity() {
             })
           )}
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

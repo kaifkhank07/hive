@@ -2,6 +2,9 @@ import Link from "next/link";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
+import ScrollReveal from "../animation/ScrollReveal";
+import FloatMotion from "../animation/FloatMotion";
+import RotateMotion from "../animation/RotateMotion";
 
 const appItems = [
   {
@@ -32,13 +35,19 @@ export default function HiveAppSection() {
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12 px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14 text-white bg-dark-brown overflow-hidden rounded-[32px]">
           {/* Decorative Top Accent */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 z-0 hidden h-68 w-72 bg-[#2B2412] lg:block"
-          />
+          <RotateMotion
+            direction="right"
+            duration={24}
+            className="pointer-events-none absolute top-[-40] right-[-40] z-0 hidden lg:block"
+          >
+            <div
+              aria-hidden="true"
+              className="h-80 w-80 rounded-[40px] bg-[#2B2412]"
+            />
+          </RotateMotion>
 
           {/* Left Content */}
-          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+          <ScrollReveal stagger={0.08} delay={0.2} className="lg:col-span-7 space-y-3 sm:space-y-4">
             <Eyebrow text="The Hive Hostels App" className="text-yellow" />
 
             <Heading
@@ -96,41 +105,48 @@ export default function HiveAppSection() {
                 </span>
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right App Mockup Card */}
           <div className="flex justify-center lg:col-span-5 lg:justify-end z-10">
-            <div className="w-full max-w-[300px] border-7 rounded-[28px] bg-ivory p-5 text-black">
-              <p className="font-unbounded text-lg font-bold text-black">
-                Hi Riya
-              </p>
-              <p className="mt-0.5 text-[12px] text-brown">
-                Della By Hive &middot; Room 204
-              </p>
+            <FloatMotion
+              direction="up"
+              distance={10}
+              duration={3.4}
+              className="w-full max-w-[300px]"
+            >
+              <div className="w-full border-7 rounded-[28px] bg-ivory p-5 text-black">
+                <p className="font-unbounded text-lg font-bold text-black">
+                  Hi Riya
+                </p>
+                <p className="mt-0.5 text-[12px] text-brown">
+                  Della By Hive &middot; Room 204
+                </p>
 
-              <button
-                type="button"
-                className="mt-3.5 w-full cursor-pointer rounded-xl bg-yellow py-3 px-2 text-left text-sm font-semibold text-black"
-              >
-                + New request
-              </button>
+                <button
+                  type="button"
+                  className="mt-3.5 w-full cursor-pointer rounded-xl bg-yellow py-3 px-2 text-left text-sm font-semibold text-black"
+                >
+                  + New request
+                </button>
 
-              <div className="mt-3.5 space-y-2.5">
-                {appItems.map((item) => (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl border border-beige bg-white px-3.5 py-2.5"
-                  >
-                    <p className="text-[13px] font-bold text-black">
-                      {item.title}
-                    </p>
-                    <p className={`mt-0.5 text-[13px] ${item.subtitleClassName}`}>
-                      {item.subtitle}
-                    </p>
-                  </div>
-                ))}
+                <div className="mt-3.5 space-y-2.5">
+                  {appItems.map((item) => (
+                    <div
+                      key={item.title}
+                      className="rounded-2xl border border-beige bg-white px-3.5 py-2.5"
+                    >
+                      <p className="text-[13px] font-bold text-black">
+                        {item.title}
+                      </p>
+                      <p className={`mt-0.5 text-[13px] ${item.subtitleClassName}`}>
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </FloatMotion>
           </div>
         </div>
       </div>

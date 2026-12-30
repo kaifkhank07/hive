@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ScrollReveal from "../animation/ScrollReveal";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
@@ -38,7 +39,7 @@ export default function CityFooterLinks({
   return (
     <section className="w-full border-t border-beige py-10 sm:py-12 lg:py-16">
       <div className="max-w-width mx-auto space-y-8 px-4 sm:px-6 lg:px-20">
-        <div className="space-y-3">
+        <ScrollReveal className="space-y-3">
           <Eyebrow text={`Popular Searches · ${displayCity}`} />
           <Heading
             firstText="Student Accommodation in"
@@ -49,13 +50,18 @@ export default function CityFooterLinks({
             text={`Explore verified student residences, hostels, and PGs situated near leading campuses, transport links, and key student hubs across ${displayCity}.`}
             className="max-w-2xl"
           />
-        </div>
+        </ScrollReveal>
 
         <div
           className={`grid gap-x-8 gap-y-8 border-t border-beige pt-8 lg:gap-x-6 lg:gap-y-0 ${gridColsClass}`}
         >
-          {columns.map((col) => (
-            <div key={col.title} className="min-w-0">
+          {columns.map((col, index) => (
+            <ScrollReveal
+              key={col.title}
+              delay={index * 0.06}
+              duration={0.55}
+              className="min-w-0"
+            >
               <h3 className="mb-3 border-b border-beige pb-2 font-unbounded text-sm font-bold text-black sm:text-base">
                 {col.title}
               </h3>
@@ -71,7 +77,7 @@ export default function CityFooterLinks({
                   </li>
                 ))}
               </ul>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       </div>

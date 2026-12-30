@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import Heading from "../utils/Heading";
+import ScrollReveal from "../animation/ScrollReveal";
 import { useContentStore } from "@/store/useContentStore";
 import type { SafeBlog } from "@/types/blog.types";
 
@@ -45,7 +46,7 @@ export default function RelatedBlogs({ slug }: { slug: string }) {
     <section className="w-full px-4 py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto space-y-6 rounded-[32px] bg-cream px-6 py-10 sm:space-y-8 sm:px-8 sm:py-12 lg:space-y-10 lg:px-16 lg:py-16">
         {/* Header Row */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <Heading firstText="Keep reading" />
 
           <Link
@@ -54,7 +55,7 @@ export default function RelatedBlogs({ slug }: { slug: string }) {
           >
             All articles
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Cards */}
         {isLoadingRelatedBlogs && relatedBlogs.length === 0 ? (
@@ -70,8 +71,15 @@ export default function RelatedBlogs({ slug }: { slug: string }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
-            {relatedBlogs.map((post) => (
-              <RelatedBlogCard key={post.id} post={post} />
+            {relatedBlogs.map((post, index) => (
+              <ScrollReveal
+                key={post.id}
+                delay={(index % 3) * 0.06}
+                duration={0.55}
+                className="grid"
+              >
+                <RelatedBlogCard post={post} />
+              </ScrollReveal>
             ))}
           </div>
         )}

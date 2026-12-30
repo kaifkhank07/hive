@@ -1,5 +1,6 @@
 import Eyebrow from "@/components/utils/Eyebrow";
 import Description from "@/components/utils/Description";
+import ScrollReveal from "@/components/animation/ScrollReveal";
 
 interface TermClause {
   code?: string;
@@ -374,7 +375,11 @@ export default function TermsContent() {
     <section className="w-full py-6 sm:py-8 lg:py-14">
       <div className="mx-auto max-w-(--container-width) px-4 sm:px-6 lg:px-10">
         {/* Hero Header */}
-        <div className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12">
+        <ScrollReveal
+          stagger={0.08}
+          delay={0.2}
+          className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12"
+        >
           <Eyebrow text="Legal & Resident Policy" />
           <h1 className="mt-3 font-unbounded text-3xl font-bold tracking-tight text-dark-brown sm:text-4xl lg:text-5xl">
             Terms &amp; Conditions
@@ -383,113 +388,118 @@ export default function TermsContent() {
             text="Standard Terms and Conditions governing long-term residential accommodation services provided by COLSTAY PVT LTD."
             className="mt-4 max-w-3xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* Main Content Grid */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Quick Navigation Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3">
             <div className="rounded-2xl border border-beige bg-white p-5 lg:sticky lg:top-24">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
-                Sections
-              </p>
-              <nav aria-label="Terms sections" className="mt-4 space-y-1.5">
-                {TERM_SECTIONS.map((section) => (
-                  <a
-                    key={section.number}
-                    href={`#term-section-${section.number}`}
-                    className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
-                  >
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
-                      {section.number}
-                    </span>
-                    <span className="leading-snug">{section.title}</span>
-                  </a>
-                ))}
-              </nav>
+              <ScrollReveal delay={0.1}>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
+                  Sections
+                </p>
+                <nav aria-label="Terms sections" className="mt-4 space-y-1.5">
+                  {TERM_SECTIONS.map((section) => (
+                    <a
+                      key={section.number}
+                      href={`#term-section-${section.number}`}
+                      className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
+                    >
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
+                        {section.number}
+                      </span>
+                      <span className="leading-snug">{section.title}</span>
+                    </a>
+                  ))}
+                </nav>
+              </ScrollReveal>
             </div>
           </aside>
 
           {/* Sections Content */}
           <div className="space-y-6 lg:col-span-8 xl:col-span-9">
             {TERM_SECTIONS.map((section) => (
-              <article
-                key={section.number}
-                id={`term-section-${section.number}`}
-                className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
-              >
-                <div className="flex items-center gap-3 border-b border-beige/70 pb-4">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
-                    {section.number}
-                  </span>
-                  <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
-                    {section.title}
-                  </h2>
-                </div>
+              <ScrollReveal key={section.number}>
+                <article
+                  id={`term-section-${section.number}`}
+                  className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
+                >
+                  <div className="flex items-center gap-3 border-b border-beige/70 pb-4">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
+                      {section.number}
+                    </span>
+                    <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
+                      {section.title}
+                    </h2>
+                  </div>
 
-                <div className="mt-5 space-y-4">
-                  {section.clauses.map((clause, idx) => (
-                    <div
-                      key={`${section.number}-${clause.code ?? idx}`}
-                      className="text-sm leading-relaxed text-brown sm:text-[15px]"
-                    >
-                      <p>
-                        {clause.code && (
-                          <span className="mr-1.5 font-semibold text-dark-brown">
-                            {clause.code}
-                          </span>
-                        )}
-                        {clause.title && (
-                          <span className="mr-1.5 font-semibold text-dark-brown">
-                            {clause.title}
-                          </span>
-                        )}
-                        <span>{clause.text}</span>
-                      </p>
-
-                      {clause.notes?.map((note, noteIdx) => (
-                        <p
-                          key={noteIdx}
-                          className="mt-2 font-medium text-dark-brown"
-                        >
-                          {note}
+                  <div className="mt-5 space-y-4">
+                    {section.clauses.map((clause, idx) => (
+                      <div
+                        key={`${section.number}-${clause.code ?? idx}`}
+                        className="text-sm leading-relaxed text-brown sm:text-[15px]"
+                      >
+                        <p>
+                          {clause.code && (
+                            <span className="mr-1.5 font-semibold text-dark-brown">
+                              {clause.code}
+                            </span>
+                          )}
+                          {clause.title && (
+                            <span className="mr-1.5 font-semibold text-dark-brown">
+                              {clause.title}
+                            </span>
+                          )}
+                          <span>{clause.text}</span>
                         </p>
-                      ))}
 
-                      {clause.bullets && clause.bullets.length > 0 && (
-                        <ul className="mt-2.5 space-y-1.5 rounded-xl border border-beige/80 bg-cream/40 p-4">
-                          {clause.bullets.map((bullet, bulletIdx) => (
-                            <li
-                              key={bulletIdx}
-                              className="flex items-start gap-2.5 text-sm font-medium text-dark-brown"
-                            >
-                              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow" />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </article>
+                        {clause.notes?.map((note, noteIdx) => (
+                          <p
+                            key={noteIdx}
+                            className="mt-2 font-medium text-dark-brown"
+                          >
+                            {note}
+                          </p>
+                        ))}
+
+                        {clause.bullets && clause.bullets.length > 0 && (
+                          <ul className="mt-2.5 space-y-1.5 rounded-xl border border-beige/80 bg-cream/40 p-4">
+                            {clause.bullets.map((bullet, bulletIdx) => (
+                              <li
+                                key={bulletIdx}
+                                className="flex items-start gap-2.5 text-sm font-medium text-dark-brown"
+                              >
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-yellow" />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              </ScrollReveal>
             ))}
 
             {/* Closing Declaration & Minimum Stay Notice */}
-            <div className="rounded-2xl border border-yellow/60 bg-cream/70 p-6 sm:p-8">
-              <p className="text-sm font-semibold leading-relaxed text-dark-brown sm:text-base">
-                I/We have read the above terms and conditions and agree,
-                acknowledge, and affirm that the Resident has been admitted to
-                the Facility strictly upon acceptance of terms and conditions as
-                stated above.
-              </p>
-              <p className="mt-3 rounded-xl border border-beige bg-white/80 px-4 py-3 text-sm font-medium leading-relaxed text-dark-brown">
-                Please note that the minimum length of stay should be 12
-                months, If the stay duration is amended to shorten the length of
-                stay by 12 months then the entire security deposit will be
-                fortified.
-              </p>
-            </div>
+            <ScrollReveal>
+              <div className="rounded-2xl border border-yellow/60 bg-cream/70 p-6 sm:p-8">
+                <p className="text-sm font-semibold leading-relaxed text-dark-brown sm:text-base">
+                  I/We have read the above terms and conditions and agree,
+                  acknowledge, and affirm that the Resident has been admitted to
+                  the Facility strictly upon acceptance of terms and conditions as
+                  stated above.
+                </p>
+                <p className="mt-3 rounded-xl border border-beige bg-white/80 px-4 py-3 text-sm font-medium leading-relaxed text-dark-brown">
+                  Please note that the minimum length of stay should be 12
+                  months, If the stay duration is amended to shorten the length of
+                  stay by 12 months then the entire security deposit will be
+                  fortified.
+                </p>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import Eyebrow from "../utils/Eyebrow";
 import Breadcrumb from "../utils/Breadcrumb";
 import { useMasterStore } from "@/store/useMasterStore";
 import type { PublicInstitute } from "@/types/institute.types";
+import ScrollReveal from "../animation/ScrollReveal";
 
 interface InstituteCityGroup {
   city: string;
@@ -109,7 +110,7 @@ export default function InstitutesDirectory() {
         />
 
         {/* Page Header */}
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.08} delay={0.2} className="space-y-4">
           <Eyebrow text="Institutes" />
 
           <h1 className="max-w-[60rem] font-unbounded text-4xl font-bold leading-[1.15] tracking-tight text-black sm:text-5xl lg:text-7xl">
@@ -156,7 +157,7 @@ export default function InstitutesDirectory() {
               })}
             </div>
           )}
-        </div>
+        </ScrollReveal>
 
         {/* City Sections */}
         {isLoadingPublicInstitutes && publicInstitutes.length === 0 ? (
@@ -187,7 +188,7 @@ export default function InstitutesDirectory() {
             {visibleGroups.map((group) => (
               <div key={group.city} className="space-y-5 sm:space-y-6">
                 {/* City Header */}
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <ScrollReveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <Eyebrow text={group.eyebrow} />
                     <h2 className="mt-1 font-unbounded text-2xl font-bold text-black sm:text-4xl">
@@ -201,16 +202,26 @@ export default function InstitutesDirectory() {
                   >
                     {group.ctaLabel}
                   </Link>
-                </div>
+                </ScrollReveal>
 
                 {/* Institutes Grid (2 columns on mobile, 3 on md, 4 on lg) */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-                  {group.institutes.map((institute) => (
-                    <InstituteCard
+                  {group.institutes.map((institute, index) => (
+                    <ScrollReveal
                       key={institute.id}
-                      institute={institute}
-                      nearbyText={group.nearbyText}
-                    />
+                      delay={(index % 4) * 0.06}
+                      duration={0.55}
+                      className="grid"
+                    >
+                      <InstituteCard
+                        institute={institute}
+                        nearbyText={
+                          institute.hostelCount > 0
+                            ? `${group.city} · ${institute.hostelCount} ${institute.hostelCount === 1 ? "hostel" : "hostels"} nearby`
+                            : group.city
+                        }
+                      />
+                    </ScrollReveal>
                   ))}
                 </div>
               </div>

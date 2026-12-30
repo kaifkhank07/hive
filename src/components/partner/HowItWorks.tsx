@@ -1,3 +1,4 @@
+import ScrollReveal from "../animation/ScrollReveal";
 import Heading from "../utils/Heading";
 
 const steps = [
@@ -33,16 +34,20 @@ export default function HowItWorks() {
           className="pointer-events-none absolute top-0 -right-4 hidden h-52 w-60 rounded-b-3xl bg-dark-brown lg:block"
         />
 
-        <Heading
-          firstText="How it"
-          secondText="works."
-          className="z-10 text-white"
-        />
+        <ScrollReveal>
+          <Heading
+            firstText="How it"
+            secondText="works."
+            className="z-10 text-white"
+          />
+        </ScrollReveal>
 
         <div className="relative z-10 mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {steps.map((step) => (
-            <div
+          {steps.map((step, index) => (
+            <ScrollReveal
               key={step.number}
+              delay={index * 0.06}
+              duration={0.55}
               className="border-t border-yellow/70 pt-4"
             >
               <p className="font-unbounded text-2xl font-bold text-yellow sm:text-3xl">
@@ -54,7 +59,7 @@ export default function HowItWorks() {
               <p className="mt-1.5 text-[14px] sm:text-[16px] leading-relaxed text-white/75">
                 {step.description}
               </p>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       </div>

@@ -3,9 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Eyebrow from "../utils/Eyebrow";
 import { useMasterStore } from "@/store/useMasterStore";
 import { useLeadStore } from "@/store/useLeadStore";
+import { getCurrentReturnPath, grantThankYouAccess } from "@/lib/thank-you";
 
 export interface ScheduleVisitModalProps {
   isOpen: boolean;
@@ -62,6 +64,7 @@ export function ScheduleVisitModal({
   initialCity = "",
   residenceLocation = "",
 }: ScheduleVisitModalProps) {
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
   const { createPublicBookedVisit } = useLeadStore();
 
@@ -207,10 +210,14 @@ export function ScheduleVisitModal({
       if (!res.success) {
         setErrorMessage(
           res.message ||
-            "Unable to submit your visit request. Please try again."
+          "Unable to submit your visit request. Please try again."
         );
         return;
       }
+
+      const submittedName = fullName.trim();
+      const submittedCity = hostelCity.trim();
+      const submittedVisitDate = wantToVisit;
 
       setFullName("");
       setPhone("");
@@ -219,7 +226,18 @@ export function ScheduleVisitModal({
       setHostelCity(initialCity || residenceLocation || "");
       setWantToVisit("");
       setAgreed(false);
-      setIsSubmitted(true);
+      setErrorMessage(null);
+      setIsSubmitted(false);
+      onClose();
+
+      grantThankYouAccess({
+        type: "booked-visit",
+        name: submittedName,
+        city: submittedCity,
+        visitDate: submittedVisitDate,
+        returnTo: getCurrentReturnPath(),
+      });
+      router.push("/thank-you");
     } catch {
       setErrorMessage("Something went wrong. Please try again.");
     } finally {

@@ -1,5 +1,6 @@
 import Eyebrow from "@/components/utils/Eyebrow";
 import Description from "@/components/utils/Description";
+import ScrollReveal from "@/components/animation/ScrollReveal";
 
 interface PrivacySection {
   number: string;
@@ -144,7 +145,11 @@ export default function PrivacyContent() {
     <section className="w-full bg-ivory py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-(--container-width) px-4 sm:px-6 lg:px-10">
         {/* Hero Header */}
-        <div className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12">
+        <ScrollReveal
+          stagger={0.08}
+          delay={0.2}
+          className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12"
+        >
           <Eyebrow text="Legal & Privacy" />
           <h1 className="mt-3 font-unbounded text-3xl font-bold tracking-tight text-dark-brown sm:text-4xl lg:text-5xl">
             Privacy Policy
@@ -153,95 +158,100 @@ export default function PrivacyContent() {
             text="How COLSTAY PVT LTD / AHPL collects, uses, protects, and manages personally identifiable information across www.thehivehostels.com and our Application."
             className="mt-4 max-w-3xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* Main Content Grid */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Quick Navigation Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3">
             <div className="rounded-2xl border border-beige bg-white p-5 lg:sticky lg:top-24">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
-                Sections
-              </p>
-              <nav aria-label="Privacy policy sections" className="mt-4 space-y-1.5">
-                {PRIVACY_SECTIONS.map((section) => (
-                  <a
-                    key={section.number}
-                    href={`#privacy-section-${section.number}`}
-                    className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
-                  >
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
-                      {section.number}
-                    </span>
-                    <span className="leading-snug">{section.title}</span>
-                  </a>
-                ))}
-              </nav>
+              <ScrollReveal delay={0.1}>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
+                  Sections
+                </p>
+                <nav aria-label="Privacy policy sections" className="mt-4 space-y-1.5">
+                  {PRIVACY_SECTIONS.map((section) => (
+                    <a
+                      key={section.number}
+                      href={`#privacy-section-${section.number}`}
+                      className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
+                    >
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
+                        {section.number}
+                      </span>
+                      <span className="leading-snug">{section.title}</span>
+                    </a>
+                  ))}
+                </nav>
+              </ScrollReveal>
             </div>
           </aside>
 
           {/* Sections Content */}
           <div className="space-y-6 lg:col-span-8 xl:col-span-9">
             {/* Introductory Statement */}
-            <div className="rounded-2xl border border-beige bg-white p-6 sm:p-8">
-              <p className="text-sm leading-relaxed text-brown sm:text-[15px]">
-                Our privacy is important to us and COLSTAY PVT LTD is committed
-                to protecting the same. We have adopted the following Privacy
-                Policy, which applies to all personally identifiable information
-                (‘PII’) that you provide to AHPL through{" "}
-                <span className="font-medium text-dark-brown">
-                  www.thehivehostels.com
-                </span>{" "}
-                (the &quot;Website&quot;) and [·] (the “Application”). You must
-                also review and accept our Website &amp; Application Terms of Use
-                as it is also applicable and govern your use of the Website and
-                Application. This Privacy Policy does not apply to any PII that
-                you may provide to third parties, such as through other sites
-                linked to the Website and Application. Please be aware that if
-                you choose to visit such third party sites, you should contact
-                such third parties directly to determine their respective
-                privacy policies because that third party&apos;s privacy policy
-                and not our Website&apos;s and Applications will govern your
-                activities and any PII you disclose while visiting the third
-                party site. This privacy policy explains the purposes for which
-                AHPL processes your PII through its Website and Application.
-              </p>
-            </div>
+            <ScrollReveal>
+              <div className="rounded-2xl border border-beige bg-white p-6 sm:p-8">
+                <p className="text-sm leading-relaxed text-brown sm:text-[15px]">
+                  Our privacy is important to us and COLSTAY PVT LTD is committed
+                  to protecting the same. We have adopted the following Privacy
+                  Policy, which applies to all personally identifiable information
+                  (‘PII’) that you provide to AHPL through{" "}
+                  <span className="font-medium text-dark-brown">
+                    www.thehivehostels.com
+                  </span>{" "}
+                  (the &quot;Website&quot;) and [·] (the “Application”). You must
+                  also review and accept our Website &amp; Application Terms of Use
+                  as it is also applicable and govern your use of the Website and
+                  Application. This Privacy Policy does not apply to any PII that
+                  you may provide to third parties, such as through other sites
+                  linked to the Website and Application. Please be aware that if
+                  you choose to visit such third party sites, you should contact
+                  such third parties directly to determine their respective
+                  privacy policies because that third party&apos;s privacy policy
+                  and not our Website&apos;s and Applications will govern your
+                  activities and any PII you disclose while visiting the third
+                  party site. This privacy policy explains the purposes for which
+                  AHPL processes your PII through its Website and Application.
+                </p>
+              </div>
+            </ScrollReveal>
 
             {PRIVACY_SECTIONS.map((section) => (
-              <article
-                key={section.number}
-                id={`privacy-section-${section.number}`}
-                className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
-              >
-                <div className="flex items-center gap-3 border-b border-beige/70 pb-4">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
-                    {section.number}
-                  </span>
-                  <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
-                    {section.title}
-                  </h2>
-                </div>
+              <ScrollReveal key={section.number}>
+                <article
+                  id={`privacy-section-${section.number}`}
+                  className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
+                >
+                  <div className="flex items-center gap-3 border-b border-beige/70 pb-4">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
+                      {section.number}
+                    </span>
+                    <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
+                      {section.title}
+                    </h2>
+                  </div>
 
-                <div className="mt-5 space-y-3 text-sm leading-relaxed text-brown sm:text-[15px]">
-                  {section.paragraphs.map((paragraph, idx) => (
-                    <p key={idx}>
-                      {paragraph}
-                      {section.emailLink && idx === section.paragraphs.length - 1 && (
-                        <>
-                          {" "}
-                          <a
-                            href="mailto:hello@thehivehostels.com"
-                            className="font-semibold text-dark-brown underline decoration-yellow underline-offset-4 hover:text-[#8A5A00]"
-                          >
-                            hello@thehivehostels.com
-                          </a>
-                        </>
-                      )}
-                    </p>
-                  ))}
-                </div>
-              </article>
+                  <div className="mt-5 space-y-3 text-sm leading-relaxed text-brown sm:text-[15px]">
+                    {section.paragraphs.map((paragraph, idx) => (
+                      <p key={idx}>
+                        {paragraph}
+                        {section.emailLink && idx === section.paragraphs.length - 1 && (
+                          <>
+                            {" "}
+                            <a
+                              href="mailto:hello@thehivehostels.com"
+                              className="font-semibold text-dark-brown underline decoration-yellow underline-offset-4 hover:text-[#8A5A00]"
+                            >
+                              hello@thehivehostels.com
+                            </a>
+                          </>
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              </ScrollReveal>
             ))}
           </div>
         </div>

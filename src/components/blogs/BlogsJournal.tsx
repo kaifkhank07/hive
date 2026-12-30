@@ -7,6 +7,7 @@ import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
 import Breadcrumb from "../utils/Breadcrumb";
 import Heading from "../utils/Heading";
+import ScrollReveal from "../animation/ScrollReveal";
 import { useContentStore } from "@/store/useContentStore";
 import { BLOG_CATEGORY_LABELS, type SafeBlog } from "@/types/blog.types";
 
@@ -72,7 +73,7 @@ export default function BlogsJournal() {
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog" }]} />
 
         {/* Page Header */}
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.08} className="space-y-4">
           <Eyebrow text="The Hive Journal" />
 
           <Heading firstText="Buzz." />
@@ -108,7 +109,7 @@ export default function BlogsJournal() {
               />
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {isLoadingPublicBlogs && publicBlogs.length === 0 ? (
           <div className="space-y-8 animate-pulse">
@@ -141,13 +142,24 @@ export default function BlogsJournal() {
         ) : (
           <>
             {/* Featured Story */}
-            {featuredPost && <FeaturedBlogCard post={featuredPost} />}
+            {featuredPost && (
+              <ScrollReveal>
+                <FeaturedBlogCard post={featuredPost} />
+              </ScrollReveal>
+            )}
 
             {/* Articles Grid */}
             {gridPosts.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
-                {gridPosts.map((post) => (
-                  <BlogCard key={post.id} post={post} />
+                {gridPosts.map((post, index) => (
+                  <ScrollReveal
+                    key={post.id}
+                    delay={(index % 3) * 0.06}
+                    duration={0.55}
+                    className="grid"
+                  >
+                    <BlogCard post={post} />
+                  </ScrollReveal>
                 ))}
               </div>
             ) : (
@@ -214,7 +226,7 @@ function FeaturedBlogCard({ post }: { post: SafeBlog }) {
           {metaText && <span>{metaText}</span>}
         </div>
 
-        <h2 className="mt-3 font-unbounded text-[18px] sm:text-[32px] font-bold leading-snug text-black max-w-[20rem]">
+        <h2 className="mt-3 font-unbounded text-[18px] sm:text-[32px] font-bold leading-snug text-black">
           {post.title}
         </h2>
 

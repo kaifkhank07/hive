@@ -1,5 +1,6 @@
 import Eyebrow from "@/components/utils/Eyebrow";
 import Description from "@/components/utils/Description";
+import ScrollReveal from "@/components/animation/ScrollReveal";
 
 interface RefundPolicyItem {
   number: string;
@@ -50,7 +51,11 @@ export default function RefundContent() {
     <section className="w-full bg-ivory py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-(--container-width) px-4 sm:px-6 lg:px-10">
         {/* Hero Header */}
-        <div className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12">
+        <ScrollReveal
+          stagger={0.08}
+          delay={0.2}
+          className="rounded-3xl border border-beige bg-cream/60 p-6 sm:p-10 lg:p-12"
+        >
           <Eyebrow text="Legal & Booking Policy" />
           <h1 className="mt-3 font-unbounded text-3xl font-bold tracking-tight text-dark-brown sm:text-4xl lg:text-5xl">
             Refund Policy
@@ -59,64 +64,69 @@ export default function RefundContent() {
             text="If you have paid the entire amount due for the room in advance and in case you decide to cancel a booking after check-in time or do not show up at the Hive Hostel property, the refund process for the entire amount paid will be subject to the following policies:"
             className="mt-4 max-w-3xl"
           />
-        </div>
+        </ScrollReveal>
 
         {/* Policy List */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Quick Navigation Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3">
             <div className="rounded-2xl border border-beige bg-white p-5 lg:sticky lg:top-24">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
-                Policies
-              </p>
-              <nav aria-label="Refund policy sections" className="mt-4 space-y-1.5">
-                {REFUND_POLICIES.map((policy) => (
-                  <a
-                    key={policy.number}
-                    href={`#refund-policy-${policy.number}`}
-                    className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
-                  >
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
-                      {policy.number}
-                    </span>
-                    <span className="leading-snug">{policy.title}</span>
-                  </a>
-                ))}
-              </nav>
+              <ScrollReveal delay={0.1}>
+                <p className="text-xs font-bold uppercase tracking-widest text-[#8A5A00]">
+                  Policies
+                </p>
+                <nav aria-label="Refund policy sections" className="mt-4 space-y-1.5">
+                  {REFUND_POLICIES.map((policy) => (
+                    <a
+                      key={policy.number}
+                      href={`#refund-policy-${policy.number}`}
+                      className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-brown transition-colors hover:bg-cream hover:text-dark-brown"
+                    >
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream text-[11px] font-bold text-dark-brown">
+                        {policy.number}
+                      </span>
+                      <span className="leading-snug">{policy.title}</span>
+                    </a>
+                  ))}
+                </nav>
+              </ScrollReveal>
             </div>
           </aside>
 
           {/* Policies Content */}
           <div className="space-y-5 lg:col-span-8 xl:col-span-9">
             {REFUND_POLICIES.map((policy) => (
-              <article
-                key={policy.number}
-                id={`refund-policy-${policy.number}`}
-                className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
-              >
-                <div className="flex items-start gap-4">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
-                    {policy.number}
-                  </span>
-                  <div>
-                    <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
-                      {policy.title}
-                    </h2>
-                    <p className="mt-2.5 text-sm leading-relaxed text-brown sm:text-[15px]">
-                      {policy.text}
-                    </p>
+              <ScrollReveal key={policy.number}>
+                <article
+                  id={`refund-policy-${policy.number}`}
+                  className="scroll-mt-24 rounded-2xl border border-beige bg-white p-6 sm:p-8"
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-yellow font-unbounded text-sm font-bold text-dark-brown">
+                      {policy.number}
+                    </span>
+                    <div>
+                      <h2 className="font-unbounded text-base font-bold text-dark-brown sm:text-lg">
+                        {policy.title}
+                      </h2>
+                      <p className="mt-2.5 text-sm leading-relaxed text-brown sm:text-[15px]">
+                        {policy.text}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </ScrollReveal>
             ))}
 
             {/* Closing Note */}
-            <div className="rounded-2xl border border-yellow/60 bg-cream/70 p-6 sm:p-8">
-              <p className="text-sm font-semibold leading-relaxed text-dark-brown sm:text-base">
-                We at Hive Hostels are committed to serve you and keep you safe
-                in every way possible
-              </p>
-            </div>
+            <ScrollReveal>
+              <div className="rounded-2xl border border-yellow/60 bg-cream/70 p-6 sm:p-8">
+                <p className="text-sm font-semibold leading-relaxed text-dark-brown sm:text-base">
+                  We at Hive Hostels are committed to serve you and keep you safe
+                  in every way possible
+                </p>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

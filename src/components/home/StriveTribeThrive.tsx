@@ -7,6 +7,7 @@ import Heading from "../utils/Heading";
 import Description from "../utils/Description";
 import { useAssets } from "@/data/assets";
 import Eyebrow from "../utils/Eyebrow";
+import StickyStack from "../animation/StickyStack";
 
 interface Pillar {
   step: string;
@@ -16,36 +17,36 @@ interface Pillar {
   cardClassName: string;
 }
 
-const assets = useAssets();
-
-const pillars: Pillar[] = [
-  {
-    step: "01 / 03",
-    title: "Strive",
-    description:
-      "Convenience that frees your time for growth — plus counsellors for career guidance.",
-    image: assets.pillar1,
-    cardClassName: "bg-yellow text-black",
-  },
-  {
-    step: "02 / 03",
-    title: "Tribe",
-    description:
-      "A community built on collaboration. Your batchmates become your people.",
-    image: assets.pillar2,
-    cardClassName: "bg-dark-brown text-white",
-  },
-  {
-    step: "03 / 03",
-    title: "Thrive",
-    description:
-      "Technology and curated experiences that make hostel life feel effortless.",
-    image: assets.pillar3,
-    cardClassName: "bg-cream text-black",
-  },
-];
-
 export default function StriveTribeThrive() {
+  const assets = useAssets();
+
+  const pillars: Pillar[] = [
+    {
+      step: "01 / 03",
+      title: "Strive",
+      description:
+        "Convenience that frees your time for growth — plus counsellors for career guidance.",
+      image: assets.pillar1,
+      cardClassName: "bg-yellow text-black",
+    },
+    {
+      step: "02 / 03",
+      title: "Tribe",
+      description:
+        "A community built on collaboration. Your batchmates become your people.",
+      image: assets.pillar2,
+      cardClassName: "bg-dark-brown text-white",
+    },
+    {
+      step: "03 / 03",
+      title: "Thrive",
+      description:
+        "Technology and curated experiences that make hostel life feel effortless.",
+      image: assets.pillar3,
+      cardClassName: "bg-cream text-black",
+    },
+  ];
+
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:space-y-12 lg:px-20">
@@ -60,11 +61,11 @@ export default function StriveTribeThrive() {
         </div>
 
         {/* Stacked Pillar Cards */}
-        <div className="space-y-5 sm:space-y-6">
+        <StickyStack>
           {pillars.map((pillar) => (
             <PillarCard key={pillar.step} pillar={pillar} />
           ))}
-        </div>
+        </StickyStack>
       </div>
     </section>
   );
@@ -118,10 +119,10 @@ function PillarCard({ pillar }: { pillar: Pillar }) {
 
   return (
     <article
-      ref={cardRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`grid grid-cols-1 grid-rows-[auto_1fr] overflow-hidden rounded-[28px] lg:grid-cols-12 lg:grid-rows-none ${pillar.cardClassName}`}
+      // ref={cardRef}
+      // onMouseEnter={handleMouseEnter}
+      // onMouseLeave={handleMouseLeave}
+      className={`grid grid-cols-1 grid-rows-[auto_1fr] overflow-hidden rounded-[28px] lg:h-[360px] lg:grid-cols-12 lg:grid-rows-none ${pillar.cardClassName}`}
     >
       {/* Left Content */}
       <div className="flex min-h-[240px] flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:min-h-[340px] lg:p-12">

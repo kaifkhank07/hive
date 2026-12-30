@@ -2,13 +2,15 @@ import Image from "next/image";
 import { useAssets } from "@/data/assets";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
+import ScrollReveal from "../animation/ScrollReveal";
+import AnimatedImage from "../animation/AnimatedImage";
 
 export default function AboutHero() {
   const assets = useAssets();
 
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
         {/* Header */}
         <div className="space-y-2">
           <Eyebrow text="About Hive" />
@@ -21,10 +23,10 @@ export default function AboutHero() {
 
         {/* Bento Grid */}
         <div className="grid grid-cols-1 gap-2.5 lg:aspect-[2.6/1] lg:grid-cols-[1.42fr_1fr] lg:grid-rows-[2fr_1fr]">
-
           {/* Left Large Image */}
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-beige/40 lg:row-span-2 lg:aspect-auto lg:rounded-3xl">
-            <Image
+            <AnimatedImage
+              delay={0.4}
               src={assets.abouthero1}
               alt="Students collaborating at Hive Hostels"
               fill
@@ -52,7 +54,8 @@ export default function AboutHero() {
 
           {/* Right Bottom - Wide Image */}
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-beige/40 lg:aspect-auto lg:min-h-0 lg:rounded-3xl">
-            <Image
+            <AnimatedImage
+              delay={0.4}
               src={assets.abouthero2}
               alt="Hive Hostels outdoor dining and lounge"
               fill
@@ -61,7 +64,7 @@ export default function AboutHero() {
             />
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

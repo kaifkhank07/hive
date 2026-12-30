@@ -59,5 +59,9 @@ export const useAssets = () => {
         hiring3: "/Images/image-29.jpg",
         hiring4: "/Images/image-30.jpg",
         hiring5: "/Images/image-31.jpg",
+
+        // General
+        phonecall: "/Images/call-icon.png",
+        whatsapp: "/Images/whatsapp-icon.png",
     };
 };

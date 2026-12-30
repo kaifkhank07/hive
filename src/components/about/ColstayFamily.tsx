@@ -3,6 +3,7 @@ import Link from "next/link";
 import Heading from "../utils/Heading";
 import { useAssets } from "@/data/assets";
 import { info_data } from "@/data/info";
+import ScrollReveal from "../animation/ScrollReveal";
 
 interface BrandType {
   image: string;
@@ -29,10 +30,10 @@ export default function ColstayFamily() {
 
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto px-4 sm:space-y-8 sm:px-6 lg:px-20 space-y-6 lg:space-y-10">
+      <ScrollReveal className="max-w-width mx-auto px-4 sm:space-y-8 sm:px-6 lg:px-20 space-y-6 lg:space-y-10">
         <Heading firstText="The Colstay" secondText="family." />
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+        <ScrollReveal delay={0.2} className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
           {/* The Hive Hostels Card */}
           <div className="flex min-h-[210px] flex-col justify-between rounded-3xl bg-yellow p-6 text-black sm:min-h-[230px] sm:p-8">
             <div className="flex h-9 items-center">
@@ -87,10 +88,10 @@ export default function ColstayFamily() {
               </p>
             </div>
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Press Mentions */}
-        <div className="grid grid-cols-1 gap-6 pt-2 sm:grid-cols-3 sm:gap-8">
+        <ScrollReveal stagger={0.08} delay={0.2} className="grid grid-cols-1 gap-6 pt-2 sm:grid-cols-3 sm:gap-8">
           {pressData.map((item, index) => (
             <div key={index} className="border-t border-black/75 pt-5">
               <div className="flex h-8 items-center">
@@ -107,8 +108,8 @@ export default function ColstayFamily() {
               </p>
             </div>
           ))}
-        </div>
-      </div>
+        </ScrollReveal>
+      </ScrollReveal>
     </section>
   );
 }

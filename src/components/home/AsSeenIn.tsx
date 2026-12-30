@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useAssets } from "@/data/assets";
+import Marquee from "../animation/Marquee";
 
 export default function AsSeenIn() {
   const assets = useAssets();
@@ -13,8 +14,6 @@ export default function AsSeenIn() {
     { src: assets.client4, alt: "Republic News Today", width: 259, height: 119 },
   ];
 
-  const marqueeClients = [...clients, ...clients, ...clients, ...clients];
-
   return (
     <section className="w-full py-6 sm:py-8">
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
@@ -23,45 +22,24 @@ export default function AsSeenIn() {
             As seen in
           </span>
 
-          <div className="w-full flex-1 overflow-hidden">
-            <div className="client-marquee-track flex w-max items-center">
-              {marqueeClients.map((client, index) => (
-                <div
-                  key={`${client.alt}-${index}`}
-                  className="client-logo shrink-0 pr-10 sm:pr-14 lg:pr-16"
-                >
-                  <Image
-                    src={client.src}
-                    alt={client.alt}
-                    width={client.width}
-                    height={client.height}
-                    className="h-7 w-auto object-contain sm:h-8"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+          <Marquee duration={20} repeat={4} pauseOnHover className="flex-1">
+            {clients.map((client) => (
+              <div
+                key={client.alt}
+                className="shrink-0 pr-10 sm:pr-14 lg:pr-16"
+              >
+                <Image
+                  src={client.src}
+                  alt={client.alt}
+                  width={client.width}
+                  height={client.height}
+                  className="h-7 w-auto object-contain sm:h-8"
+                />
+              </div>
+            ))}
+          </Marquee>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes client-marquee {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-25%);
-          }
-        }
-
-        .client-marquee-track {
-          animation: client-marquee 22s linear infinite;
-        }
-
-        .client-marquee-track:has(.client-logo:hover) {
-          animation-play-state: paused;
-        }
-      `}</style>
     </section>
   );
 }

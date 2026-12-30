@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
 import { Institute, type IInstituteDocument } from "@/models/institute.model";
 import { City, type ICityDocument } from "@/models/city.model";
@@ -312,6 +313,47 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
       .limit(limit)
       .exec();
 
+    const instituteIds = docs.map((doc) => doc._id);
+    const countByInstituteId = new Map<string, number>();
+
+    if (instituteIds.length > 0) {
+      const hostelCounts = await Hostel.aggregate<{
+        _id: mongoose.Types.ObjectId;
+        count: number;
+      }>([
+        {
+          $match: {
+            isActive: true,
+            "institute.institute": { $in: instituteIds },
+          },
+        },
+        { $unwind: "$institute" },
+        {
+          $match: {
+            "institute.institute": { $in: instituteIds },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              institute: "$institute.institute",
+              hostel: "$_id",
+            },
+          },
+        },
+        {
+          $group: {
+            _id: "$_id.institute",
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      for (const row of hostelCounts) {
+        countByInstituteId.set(row._id.toString(), row.count);
+      }
+    }
+
     const items: PublicInstitute[] = docs.map((doc) => {
       const rawCity = doc.city as unknown;
       const formattedCity =
@@ -331,6 +373,7 @@ export async function listPublic(request: NextRequest): Promise<NextResponse> {
               }
             : undefined,
         city: formattedCity,
+        hostelCount: countByInstituteId.get(doc._id.toString()) ?? 0,
       };
     });
 

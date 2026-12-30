@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { info_data } from "@/data/info";
 import { useMasterStore } from "@/store/useMasterStore";
 import Link from "next/link";
+import ScrollReveal from "../animation/ScrollReveal";
 
 const footerColumns = [
   {
@@ -60,7 +61,7 @@ export default function Footer() {
 
   return (
     <footer className="mt-6 sm:mt-8 lg:mt-14 w-full rounded-t-[32px] bg-dark-brown text-white sm:rounded-t-[40px]">
-      <div className="max-w-width mx-auto px-6 pt-12 pb-6 sm:px-10 sm:pt-16 lg:px-20 space-y-10">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto px-6 pt-12 pb-6 sm:px-10 sm:pt-16 lg:px-20 space-y-10">
         {/* Top Grid */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left Contact Column */}
@@ -201,7 +202,7 @@ export default function Footer() {
             )}
           </ul>
         </div>
-      </div>
+      </ScrollReveal>
     </footer>
   );
 }

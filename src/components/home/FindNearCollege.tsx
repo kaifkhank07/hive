@@ -8,6 +8,8 @@ import Heading from "../utils/Heading";
 import Eyebrow from "../utils/Eyebrow";
 import { useMasterStore } from "@/store/useMasterStore";
 import type { PublicInstitute } from "@/types/institute.types";
+import ScrollReveal from "../animation/ScrollReveal";
+import Marquee from "../animation/Marquee";
 
 function getInstituteCityName(institute: PublicInstitute): string {
   if (
@@ -27,7 +29,6 @@ export default function FindNearCollege() {
     isLoadingLatestInstitutes,
     latestInstitutesError,
     fetchLatestInstitutes,
-    publicCities,
   } = useMasterStore();
 
   useEffect(() => {
@@ -36,14 +37,6 @@ export default function FindNearCollege() {
       fetchLatestInstitutes();
     }
   }, [fetchLatestInstitutes, latestInstitutes.length]);
-
-  const hostelCountByCity = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const city of publicCities) {
-      map.set(city.name.toLowerCase(), city.hostelCount ?? 0);
-    }
-    return map;
-  }, [publicCities]);
 
   const cityTabs = useMemo(() => {
     const counts = new Map<string, number>();
@@ -72,13 +65,13 @@ export default function FindNearCollege() {
   const marqueeColleges = useMemo(() => {
     if (visibleColleges.length === 0) return [];
     const repeatCount = Math.max(1, Math.ceil(6 / visibleColleges.length));
-    return Array.from({ length: repeatCount * 2 }, () => visibleColleges).flat();
+    return Array.from({ length: repeatCount }, () => visibleColleges).flat();
   }, [visibleColleges]);
 
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14 space-y-6 sm:space-y-8 lg:space-y-10">
       {/* Header Row */}
-      <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 space-y-6 sm:space-y-8 lg:space-y-10">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 space-y-6 sm:space-y-8 lg:space-y-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-4">
             <div>
@@ -135,7 +128,7 @@ export default function FindNearCollege() {
             })}
           </div>
         )}
-      </div>
+      </ScrollReveal>
 
       {/* Horizontal College Cards */}
       {isLoadingLatestInstitutes && latestInstitutes.length === 0 ? (
@@ -162,53 +155,32 @@ export default function FindNearCollege() {
           No institutes available right now.
         </div>
       ) : (
-        <div className="w-full overflow-hidden">
-          <div
-            key={selectedCity}
-            className="college-marquee-track flex w-max items-stretch"
-          >
-            {marqueeColleges.map((college, index) => {
-              const cityName = getInstituteCityName(college);
-              const hostelCount = cityName
-                ? hostelCountByCity.get(cityName.toLowerCase())
-                : undefined;
-              const nearbyText = cityName
-                ? hostelCount && hostelCount > 0
-                  ? `${cityName} · ${hostelCount} ${hostelCount === 1 ? "hostel" : "hostels"} nearby`
-                  : cityName
-                : "Hostels nearby";
+        <Marquee
+          key={selectedCity}
+          duration={90}
+          repeat={2}
+          pauseOnHover
+          trackClassName="items-stretch"
+        >
+          {marqueeColleges.map((college, index) => {
+            const cityName = getInstituteCityName(college);
+            const hostelCount = college.hostelCount ?? 0;
+            const nearbyText =
+              hostelCount > 0
+                ? `${cityName ? `${cityName} · ` : ""}${hostelCount} ${hostelCount === 1 ? "hostel" : "hostels"} nearby`
+                : cityName || "Hostels nearby";
 
-              return (
-                <div
-                  key={`${college.id}-${index}`}
-                  className="flex pr-4 sm:pr-5"
-                >
-                  <CollegeCard college={college} nearbyText={nearbyText} />
-                </div>
-              );
-            })}
-          </div>
-        </div>
+            return (
+              <div
+                key={`${college.id}-${index}`}
+                className="flex self-stretch pr-4 sm:pr-5"
+              >
+                <CollegeCard college={college} nearbyText={nearbyText} />
+              </div>
+            );
+          })}
+        </Marquee>
       )}
-
-      <style jsx>{`
-        @keyframes college-marquee {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-
-        .college-marquee-track {
-          animation: college-marquee 30s linear infinite;
-        }
-
-        .college-marquee-track:has(.college-card:hover) {
-          animation-play-state: paused;
-        }
-      `}</style>
     </section>
   );
 }
@@ -224,7 +196,7 @@ function CollegeCard({
 
   return (
     <Link
-      href={`/institute-listing?institute=${encodeURIComponent(college.slug)}`}
+      href={`/hostel-listing?institute=${encodeURIComponent(college.slug)}`}
       className="college-card group flex w-[250px] shrink-0 flex-col overflow-hidden rounded-3xl border border-beige/70 bg-white transition-transform duration-200"
     >
       {/* Image */}

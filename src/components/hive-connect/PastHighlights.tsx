@@ -1,3 +1,4 @@
+import ScrollReveal from "../animation/ScrollReveal";
 import Heading from "../utils/Heading";
 
 interface HighlightEvent {
@@ -37,15 +38,18 @@ export default function PastHighlights() {
     <section className="w-full px-4 py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto rounded-[32px] bg-dark-brown px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-16 lg:py-16 space-y-6 sm:space-y-8">
         {/* Header Row */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <Heading firstText="Past highlights." className="text-white" />
           <p className="text-xs text-white/60 sm:text-sm">
             Upcoming events are announced in the app first.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Event Rows */}
-        <div className="divide-y divide-white/15 border-t border-white/15">
+        <ScrollReveal
+          stagger={0.08}
+          className="divide-y divide-white/15 border-t border-white/15"
+        >
           {highlights.map((event) => (
             <div
               key={event.title}
@@ -76,7 +80,7 @@ export default function PastHighlights() {
               </span>
             </div>
           ))}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

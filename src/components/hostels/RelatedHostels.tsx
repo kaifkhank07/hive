@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import Heading from "../utils/Heading";
 import HostelCatalogCard from "./HostelCatalogCard";
 import { useHostelStore } from "@/store/useHostelStore";
+import ScrollReveal from "../animation/ScrollReveal";
 
 export default function RelatedHostels({ slug }: { slug: string }) {
   const {
@@ -41,7 +42,7 @@ export default function RelatedHostels({ slug }: { slug: string }) {
     <section className="w-full px-4 py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto space-y-6 rounded-[32px] bg-cream px-6 py-10 sm:space-y-8 sm:px-8 sm:py-12 lg:space-y-10 lg:px-16 lg:py-16">
         {/* Header Row */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <Heading
             firstText={cityName ? "More in" : "More Hive"}
             secondText={cityName || "hostels"}
@@ -57,7 +58,7 @@ export default function RelatedHostels({ slug }: { slug: string }) {
           >
             {cityName ? `All ${cityName} hostels` : "All hostels"}
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Cards */}
         {isLoadingRelatedHostels && relatedHostels.length === 0 ? (
@@ -78,8 +79,16 @@ export default function RelatedHostels({ slug }: { slug: string }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {relatedHostels.map((hostel) => (
-              <HostelCatalogCard key={hostel.id} hostel={hostel} />
+            {relatedHostels.map((hostel, index) => (
+              <ScrollReveal
+                key={hostel.id}
+                delay={(index % 3) * 0.06}
+                duration={0.55}
+                className="grid"
+              >
+
+                <HostelCatalogCard key={hostel.id} hostel={hostel} />
+              </ScrollReveal>
             ))}
           </div>
         )}

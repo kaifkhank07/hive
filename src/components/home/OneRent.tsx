@@ -1,13 +1,14 @@
-import Image from "next/image";
 import Heading from "../utils/Heading";
 import { useAssets } from "@/data/assets";
+import ScrollReveal from "../animation/ScrollReveal";
+import AnimatedImage from "../animation/AnimatedImage";
 
 export default function OneRent() {
   const assets = useAssets();
 
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
-      <div className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:space-y-10 lg:px-20">
         {/* Header */}
         <Heading
           firstText="One rent."
@@ -18,10 +19,10 @@ export default function OneRent() {
 
         {/* Bento Grid */}
         <div className="grid grid-cols-2 auto-rows-[150px] gap-3 sm:auto-rows-[180px] sm:gap-5 lg:auto-rows-auto lg:grid-cols-4 lg:grid-rows-[220px_220px_220px]">
-
           {/* Large Meal Card */}
           <div className="relative col-span-2 row-span-2 w-full overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto lg:h-full">
-            <Image
+            <AnimatedImage
+              delay={0.4}
               src={assets.rent1}
               alt="Meals, sorted"
               fill
@@ -97,7 +98,8 @@ export default function OneRent() {
 
           {/* Chill zone */}
           <div className="relative col-span-2 min-h-0 w-full overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto">
-            <Image
+            <AnimatedImage
+              delay={0.4}
               src={assets.rent2}
               alt="Chill zone foosball and table tennis"
               fill
@@ -131,7 +133,8 @@ export default function OneRent() {
 
           {/* Open-air hangouts */}
           <div className="relative col-span-2 min-h-0 w-full overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto">
-            <Image
+            <AnimatedImage
+              delay={0.4}
               src={assets.rent3}
               alt="Open-air hangouts"
               fill
@@ -143,7 +146,7 @@ export default function OneRent() {
             </span>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

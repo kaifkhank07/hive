@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CityListingPageShell from "@/components/hostels/CityListingPageShell";
+import CityListingPageShell from "@/components/citypages/CityListingPageShell";
 import { buildCityListingMetadata, resolveCitySubListing } from "@/lib/city-listing-helpers";
 
 export const instant = false;

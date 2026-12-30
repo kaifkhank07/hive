@@ -1,3 +1,4 @@
+import ScrollReveal from "../animation/ScrollReveal";
 import Heading from "../utils/Heading";
 
 interface WhyCard {
@@ -47,28 +48,36 @@ export default function WhyTheHive() {
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto space-y-6 px-4 sm:space-y-8 sm:px-6 lg:px-20">
-        <Heading firstText="Why the hive." />
+        <ScrollReveal>
+          <Heading firstText="Why the hive." />
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
-          {whyCards.map((card) => (
-            <div
+          {whyCards.map((card, index) => (
+            <ScrollReveal
               key={card.title}
-              className={`flex min-h-[210px] flex-col justify-between rounded-[24px] p-6 sm:min-h-[230px] sm:p-7 ${card.cardClass}`}
+              delay={index * 0.06}
+              duration={0.55}
+              className="grid"
             >
-              <span
-                className={`h-7 w-7 sm:h-9 sm:w-9 rounded-full ${card.dotClass}`}
-                aria-hidden="true"
-              />
+              <div
+                className={`flex min-h-[210px] flex-col justify-between rounded-[24px] p-6 sm:min-h-[230px] sm:p-7 ${card.cardClass}`}
+              >
+                <span
+                  className={`h-7 w-7 sm:h-9 sm:w-9 rounded-full ${card.dotClass}`}
+                  aria-hidden="true"
+                />
 
-              <div className="space-y-2 pt-8">
-                <h3 className="font-unbounded text-[16px] sm:text-[24px] font-bold leading-snug">
-                  {card.title}
-                </h3>
-                <p className={`text-[12px] sm:text-[16px] leading-relaxed${card.descClass}`}>
-                  {card.description}
-                </p>
+                <div className="space-y-2 pt-8">
+                  <h3 className="font-unbounded text-[16px] sm:text-[24px] font-bold leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className={`text-[12px] sm:text-[16px] leading-relaxed ${card.descClass}`}>
+                    {card.description}
+                  </p>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       </div>

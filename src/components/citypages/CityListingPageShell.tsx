@@ -1,7 +1,7 @@
 import CityHostelsCatalog, {
   type CityHostelsCatalogProps,
-} from "@/components/hostels/CityHostelsCatalog";
-import CityFooterLinks from "@/components/hostels/CityFooterLinks";
+} from "@/components/citypages/CityHostelsCatalog";
+import CityFooterLinks from "@/components/citypages/CityFooterLinks";
 import GeneralCta from "@/components/utils/GeneralCta";
 import { info_data } from "@/data/info";
 import { getCityFooterColumns } from "@/lib/city-listing-helpers";

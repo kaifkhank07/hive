@@ -1,5 +1,7 @@
 import { info_data } from "@/data/info";
 import Link from "next/link";
+import ScrollReveal from "../animation/ScrollReveal";
+import MapEmbed from "../utils/MapEmbed";
 
 export default function HeadOfficeSection() {
   const map = `${info_data.location}${info_data.location.includes("?") ? "&" : "?"
@@ -10,7 +12,7 @@ export default function HeadOfficeSection() {
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="grid grid-cols-1 overflow-hidden rounded-[32px] bg-black lg:grid-cols-12">
           {/* Left Office Details */}
-          <div className="flex min-h-[280px] flex-col space-y-4 sm:space-y-6 p-6 lg:p-12 text-white sm:p-10 lg:col-span-5">
+          <ScrollReveal className="flex min-h-[280px] flex-col space-y-4 sm:space-y-6 p-6 lg:p-12 text-white sm:p-10 lg:col-span-5">
             <svg
               viewBox="0 0 28 32"
               className="h-9 w-8"
@@ -39,21 +41,15 @@ export default function HeadOfficeSection() {
             >
               Get directions
             </Link>
-          </div>
+          </ScrollReveal>
 
           {/* Right Embedded Map */}
-          <div className="relative h-[280px] w-full overflow-hidden bg-beige/40 sm:h-[340px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
-            <iframe
+          <ScrollReveal delay={0.12} className="relative h-[280px] w-full overflow-hidden bg-beige/40 sm:h-[340px] lg:col-span-7 lg:h-full lg:min-h-[360px]">
+            <MapEmbed
               title="Colstay Limited - AURUS | HIVE"
               src={map}
-              width="100%"
-              height="100%"
-              className="block h-full w-full border-0"
-              loading="lazy"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
             />
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

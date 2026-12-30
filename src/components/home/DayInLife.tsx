@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
+import Marquee from "../animation/Marquee";
 import { useAssets } from "@/data/assets";
+import ScrollReveal from "../animation/ScrollReveal";
 
 interface DayMoment {
   time: string;
@@ -12,52 +14,52 @@ interface DayMoment {
   image: string;
 }
 
-const assets = useAssets();
-
-const dayMoments: DayMoment[] = [
-  {
-    time: "08:00",
-    title: "Breakfast is on",
-    description: "Fresh, hot and already made.",
-    image: assets.day1,
-  },
-  {
-    time: "09:40",
-    title: "Walk to class",
-    description: "Most Hive hostels sit minutes from campus.",
-    image: assets.day2,
-  },
-  {
-    time: "14:00",
-    title: "Back to a made bed",
-    description: "Fully furnished, cleaned, quiet.",
-    image: assets.day3,
-  },
-  {
-    time: "18:30",
-    title: "Table tennis finals",
-    description: "Loser buys chai. House rules.",
-    image: assets.day4,
-  },
-  {
-    time: "21:00",
-    title: "Rooftop dinner",
-    description: "City lights, good food, better company.",
-    image: assets.day5,
-  },
-  {
-    time: "23:30",
-    title: "Fairy-light talks",
-    description: "The conversations you’ll remember.",
-    image: assets.day6,
-  },
-];
-
 export default function DayInLife() {
+  const assets = useAssets();
+
+  const dayMoments: DayMoment[] = [
+    {
+      time: "08:00",
+      title: "Breakfast is on",
+      description: "Fresh, hot and already made.",
+      image: assets.day1,
+    },
+    {
+      time: "09:40",
+      title: "Walk to class",
+      description: "Most Hive hostels sit minutes from campus.",
+      image: assets.day2,
+    },
+    {
+      time: "14:00",
+      title: "Back to a made bed",
+      description: "Fully furnished, cleaned, quiet.",
+      image: assets.day3,
+    },
+    {
+      time: "18:30",
+      title: "Table tennis finals",
+      description: "Loser buys chai. House rules.",
+      image: assets.day4,
+    },
+    {
+      time: "21:00",
+      title: "Rooftop dinner",
+      description: "City lights, good food, better company.",
+      image: assets.day5,
+    },
+    {
+      time: "23:30",
+      title: "Fairy-light talks",
+      description: "The conversations you’ll remember.",
+      image: assets.day6,
+    },
+  ];
+
   return (
     <section className="w-full py-6 sm:py-8 lg:py-14 space-y-6 sm:space-y-8 lg:space-y-10">
       {/* Header Row */}
-      <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <ScrollReveal stagger={0.08} delay={0.2} className="max-w-width mx-auto px-4 sm:px-6 lg:px-20 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <Heading
           firstText="A day in the life at the"
           secondText="hive."
@@ -69,37 +71,16 @@ export default function DayInLife() {
           text="Scroll sideways - this is a regular Tuesday, not a brochure."
           className="max-w-[18rem]"
         />
-      </div>
+      </ScrollReveal>
 
       {/* Horizontal Cards */}
-      <div className="w-full overflow-hidden">
-        <div className="day-marquee-track flex w-max items-center">
-          {[...dayMoments, ...dayMoments].map((item, index) => (
-            <div key={`${item.time}-${index}`} className="pr-4 sm:pr-5">
-              <DayMomentCard item={item} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes day-marquee {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-
-        .day-marquee-track {
-          animation: day-marquee 30s linear infinite;
-        }
-
-        .day-marquee-track:has(.day-card:hover) {
-          animation-play-state: paused;
-        }
-      `}</style>
+      <Marquee duration={45} repeat={4} pauseOnHover>
+        {dayMoments.map((item) => (
+          <div key={item.time} className="pr-4 sm:pr-5">
+            <DayMomentCard item={item} />
+          </div>
+        ))}
+      </Marquee>
     </section>
   );
 }

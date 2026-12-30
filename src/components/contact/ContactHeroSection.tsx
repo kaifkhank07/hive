@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
+import ScrollReveal from "../animation/ScrollReveal";
 import { info_data } from "@/data/info";
 import { useMasterStore } from "@/store/useMasterStore";
 import { useLeadStore } from "@/store/useLeadStore";
+import { getCurrentReturnPath, grantThankYouAccess } from "@/lib/thank-you";
 
 type InquiryTab = "Schedule a visit" | "General query";
 
@@ -15,6 +18,7 @@ const tabs: InquiryTab[] = ["Schedule a visit", "General query"];
 const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
 
 export default function ContactHeroSection() {
+  const router = useRouter();
   const { publicCities, fetchPublicCities } = useMasterStore();
   const { createPublicBookedVisit, createPublicEnquiry } = useLeadStore();
 
@@ -127,6 +131,12 @@ export default function ContactHeroSection() {
         return;
       }
 
+      const submittedName = name.trim();
+      const submittedCity = city.trim();
+      const submittedVisitDate = wantToVisit;
+      const submittedType =
+        activeTab === "Schedule a visit" ? "booked-visit" : "enquiry";
+
       setName("");
       setPhone("");
       setEmail("");
@@ -136,7 +146,17 @@ export default function ContactHeroSection() {
       setGender("");
       setMessage("");
       setAgreed(false);
-      setSubmitted(true);
+      setSubmitted(false);
+
+      grantThankYouAccess({
+        type: submittedType,
+        name: submittedName,
+        city: submittedCity,
+        visitDate:
+          submittedType === "booked-visit" ? submittedVisitDate : undefined,
+        returnTo: getCurrentReturnPath(),
+      });
+      router.push("/thank-you");
     } catch {
       setFormError("Something went wrong. Please try again.");
     } finally {
@@ -155,7 +175,7 @@ export default function ContactHeroSection() {
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-8 lg:gap-10">
           {/* Left Column */}
-          <div className="space-y-6">
+          <ScrollReveal stagger={0.08} delay={0.2} className="space-y-6">
             <div className="space-y-4">
               <Eyebrow text="Contact" />
 
@@ -234,10 +254,10 @@ export default function ContactHeroSection() {
                 </span>
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Contact Form */}
-          <div className="rounded-[28px] border border-beige bg-white p-5 sm:p-7 lg:p-8">
+          <ScrollReveal delay={0.15} className="rounded-[28px] border border-beige bg-white p-5 sm:p-7 lg:p-8">
             {/* Segmented Tabs */}
             <div className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1">
               {tabs.map((tab) => {
@@ -481,7 +501,7 @@ export default function ContactHeroSection() {
                 </p>
               )}
             </form>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

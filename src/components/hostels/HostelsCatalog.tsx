@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Breadcrumb from "../utils/Breadcrumb";
 import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
@@ -10,6 +10,7 @@ import HostelCatalogCard from "./HostelCatalogCard";
 import { useHostelStore } from "@/store/useHostelStore";
 import { useMasterStore } from "@/store/useMasterStore";
 import type { SafeHostel } from "@/types/hostel.types";
+import ScrollReveal from "../animation/ScrollReveal";
 
 type GenderFilter = "All" | "Girls" | "Boys";
 type SortOption = "recommended" | "price-asc" | "price-desc";
@@ -83,9 +84,12 @@ function getHostelAmenityIds(hostel: SafeHostel): string[] {
 }
 
 export default function HostelsCatalog() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialCityParam = searchParams.get("city")?.trim() || "all";
-  const initialInstituteParam = searchParams.get("institute")?.trim() || "";
+  const cityParam = searchParams.get("city")?.trim() || "all";
+  const instituteParam = searchParams.get("institute")?.trim() || "";
+  const searchKey = `${cityParam}|${instituteParam}`;
 
   const {
     publicHostels,
@@ -107,12 +111,19 @@ export default function HostelsCatalog() {
     fetchPublicAmenities,
   } = useMasterStore();
 
-  const [selectedCity, setSelectedCity] = useState<string>(initialCityParam);
+  const [prevSearchKey, setPrevSearchKey] = useState(searchKey);
+  const [selectedCity, setSelectedCity] = useState<string>(cityParam);
   const [gender, setGender] = useState<GenderFilter>("All");
   const [maxBudget, setMaxBudget] = useState<number | null>(null);
   const [selectedColleges, setSelectedColleges] = useState<string[]>(
-    initialInstituteParam ? [initialInstituteParam] : []
+    instituteParam ? [instituteParam] : []
   );
+
+  if (searchKey !== prevSearchKey) {
+    setPrevSearchKey(searchKey);
+    setSelectedCity(cityParam);
+    setSelectedColleges(instituteParam ? [instituteParam] : []);
+  }
   const [selectedLocalities, setSelectedLocalities] = useState<string[]>([]);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
@@ -172,6 +183,9 @@ export default function HostelsCatalog() {
     setSelectedLocalities([]);
     setSelectedRoomTypes([]);
     setSelectedAmenities([]);
+    if (searchParams.toString()) {
+      router.replace(pathname, { scroll: false });
+    }
   }
 
   const selectedCityObj = useMemo(
@@ -345,8 +359,9 @@ export default function HostelsCatalog() {
         />
 
         {/* Page Header */}
-        <div className="space-y-4">
+        <ScrollReveal stagger={0.08} delay={0.2} className="space-y-4">
           <Eyebrow text="All Hostels" />
+
           <Heading
             firstText={
               totalHostelsCount > 0
@@ -357,6 +372,7 @@ export default function HostelsCatalog() {
             className="max-w-3xl"
             secondTextClassName="mt-1 inline-block rounded-xl bg-yellow px-3.5 py-0.5 text-black sm:rounded-2xl"
           />
+
           <Description
             text="Pick a city, filter by college, budget, room type and amenities. Every Hive comes furnished, with meals, Wi-Fi and laundry in the rent."
             className="max-w-xl"
@@ -408,7 +424,7 @@ export default function HostelsCatalog() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Main 2-Column Catalog */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
@@ -488,8 +504,15 @@ export default function HostelsCatalog() {
               </div>
             ) : filteredHostels.length > 0 ? (
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredHostels.map((hostel) => (
-                  <HostelCatalogCard key={hostel.id} hostel={hostel} />
+                {filteredHostels.map((hostel, index) => (
+                  <ScrollReveal
+                    key={hostel.id}
+                    delay={(index % 3) * 0.06}
+                    duration={0.55}
+                    className="grid"
+                  >
+                    <HostelCatalogCard hostel={hostel} />
+                  </ScrollReveal>
                 ))}
               </div>
             ) : (

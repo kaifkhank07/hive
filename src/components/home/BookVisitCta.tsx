@@ -5,6 +5,8 @@ import Link from "next/link";
 import Heading from "../utils/Heading";
 import Description from "../utils/Description";
 import ScheduleVisitModal from "../shared/ScheduleVisitModal";
+import ScrollReveal from "../animation/ScrollReveal";
+import RotateMotion from "../animation/RotateMotion";
 
 export default function BookVisitCta() {
   const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
@@ -14,14 +16,20 @@ export default function BookVisitCta() {
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="relative px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14 text-black bg-yellow overflow-hidden rounded-[32px]">
           {/* Decorative Top Accent */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-24 z-0 hidden h-40 w-48 rounded-b-[40px] bg-[#FFD466] lg:block"
-          />
+          <RotateMotion
+            direction="right"
+            duration={24}
+            className="pointer-events-none absolute top-[-20] right-18 z-0 hidden lg:block"
+          >
+            <div
+              aria-hidden="true"
+              className="h-48 w-48 rounded-[40px] bg-[#FFD466]"
+            />
+          </RotateMotion>
 
           {/* Left Content */}
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-3 sm:space-y-4">
+            <ScrollReveal stagger={0.08} delay={0.2} className="space-y-3 sm:space-y-4">
               <Heading
                 firstText="See your room before"
                 secondText="you book it."
@@ -29,7 +37,7 @@ export default function BookVisitCta() {
               />
 
               <Description text="Schedule a visit or get a callback — the team replies the same day." />
-            </div>
+            </ScrollReveal>
 
             {/* Right Content */}
             <div className="flex flex-wrap items-center gap-3 shrink-0">

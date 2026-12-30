@@ -1,6 +1,5 @@
-"use client";
-
-import { useState } from "react";
+import ScrollReveal from "../animation/ScrollReveal";
+import AccordionList from "../utils/AccordionList";
 import Heading from "../utils/Heading";
 
 const rules = [
@@ -27,40 +26,27 @@ const rules = [
 ];
 
 export default function ReferralRules() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
   return (
     <section className="w-full py-10 sm:py-12 lg:py-16">
       <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
-        <Heading firstText="Referral" secondText="rules" />
+        <ScrollReveal>
+          <Heading firstText="Referral" secondText="rules" />
+        </ScrollReveal>
 
-        <div className="divide-y divide-beige border-b border-beige">
-          {rules.map((rule, index) => {
-            const isOpen = openIndex === index;
-            return (
-              <div key={rule.question} className="py-4">
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : index)}
-                  aria-expanded={isOpen}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                >
-                  <span className="font-unbounded text-[16px] sm:text-[18px] font-bold text-black">
-                    {rule.question}
-                  </span>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-md font-bold text-black">
-                    {isOpen ? "-" : "+"}
-                  </span>
-                </button>
-                {isOpen && (
-                  <p className="mt-2.5 pr-8 text-[14px] sm:text-[16px] leading-relaxed text-brown">
-                    {rule.answer}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <ScrollReveal stagger={0.06}>
+          <AccordionList
+            className="divide-y divide-beige border-b border-beige"
+            titleClassName="font-unbounded text-[16px] sm:text-[18px] font-bold text-black"
+            iconClassName="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-md font-bold text-black"
+            contentClassName="mt-2.5 pr-8 text-[14px] sm:text-[16px] leading-relaxed text-brown"
+            minusLabel="-"
+            items={rules.map((rule) => ({
+              id: rule.question,
+              title: rule.question,
+              content: <p>{rule.answer}</p>,
+            }))}
+          />
+        </ScrollReveal>
       </div>
     </section>
   );

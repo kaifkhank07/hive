@@ -2,16 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Breadcrumb from "../utils/Breadcrumb";
 import Description from "../utils/Description";
 import Heading from "../utils/Heading";
 import HostelGalleryModal from "./HostelGalleryModal";
 import RichTextRenderer from "../shared/RichTextRenderer";
+import ScrollReveal from "../animation/ScrollReveal";
+import MapEmbed from "../utils/MapEmbed";
+import AccordionList from "../utils/AccordionList";
 import { info_data } from "@/data/info";
 import { useHostelStore } from "@/store/useHostelStore";
 import { useMasterStore } from "@/store/useMasterStore";
 import { useLeadStore } from "@/store/useLeadStore";
+import { getCurrentReturnPath, grantThankYouAccess } from "@/lib/thank-you";
 import type { SafeHostel, TenantType } from "@/types/hostel.types";
 
 const FALLBACK_CITIES = ["Mumbai", "Noida", "Ahmedabad", "Pune", "Jalandhar"];
@@ -70,6 +75,7 @@ function getNamedItemsWithImage(
 }
 
 export default function HostelDetail({ slug }: { slug: string }) {
+  const router = useRouter();
   const {
     publicHostelDetail,
     isLoadingPublicHostelDetail,
@@ -90,7 +96,6 @@ export default function HostelDetail({ slug }: { slug: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
@@ -210,6 +215,11 @@ export default function HostelDetail({ slug }: { slug: string }) {
         return;
       }
 
+      const submittedName = name.trim();
+      const submittedCity = effectiveHostelCity.trim();
+      const submittedVisitDate = wantToVisit;
+      const submittedType = inquiryTab === "visit" ? "booked-visit" : "enquiry";
+
       setName("");
       setPhone("");
       setEmail("");
@@ -217,7 +227,16 @@ export default function HostelDetail({ slug }: { slug: string }) {
       setWantToVisit("");
       setCollegeName("");
       setGender("");
-      setSubmitted(true);
+      setSubmitted(false);
+
+      grantThankYouAccess({
+        type: submittedType,
+        name: submittedName,
+        city: submittedCity,
+        visitDate: submittedType === "booked-visit" ? submittedVisitDate : undefined,
+        returnTo: getCurrentReturnPath(),
+      });
+      router.push("/thank-you");
     } catch {
       setFormError("Something went wrong. Please try again.");
     } finally {
@@ -383,7 +402,7 @@ export default function HostelDetail({ slug }: { slug: string }) {
     <section className="w-full py-6 sm:py-8 lg:py-12">
       <div className="max-w-width mx-auto space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-20">
         {/* Top Breadcrumb & Title */}
-        <div className="space-y-4">
+        <ScrollReveal className="space-y-4">
           <Breadcrumb items={breadcrumbItems} />
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -400,69 +419,71 @@ export default function HostelDetail({ slug }: { slug: string }) {
 
           <Heading firstText={hostel.title} />
           {mainLocalityAndCity && <Description text={mainLocalityAndCity} />}
-        </div>
+        </ScrollReveal>
 
         {/* Photo Bento Gallery */}
         {galleryImages.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-            {/* Main Left Photo */}
-            <button
-              type="button"
-              onClick={() => openGalleryAt(0)}
-              className={`group relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto lg:min-h-[340px] ${galleryImages.length === 1 ? "lg:col-span-12" : "lg:col-span-6"
-                }`}
-            >
-              <Image
-                src={galleryImages[0]}
-                alt={hostel.title}
-                fill
-                priority
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                sizes={
-                  galleryImages.length === 1
-                    ? "100vw"
-                    : "(max-width: 1024px) 100vw, 50vw"
-                }
-              />
-            </button>
+          <ScrollReveal>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+              {/* Main Left Photo */}
+              <button
+                type="button"
+                onClick={() => openGalleryAt(0)}
+                className={`group relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-3xl bg-beige/40 lg:aspect-auto lg:min-h-[340px] ${galleryImages.length === 1 ? "lg:col-span-12" : "lg:col-span-6"
+                  }`}
+              >
+                <Image
+                  src={galleryImages[0]}
+                  alt={hostel.title}
+                  fill
+                  priority
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes={
+                    galleryImages.length === 1
+                      ? "100vw"
+                      : "(max-width: 1024px) 100vw, 50vw"
+                  }
+                />
+              </button>
 
-            {/* Right 2x2 Grid */}
-            {galleryImages.length > 1 && (
-              <div className="grid grid-cols-2 gap-3 lg:col-span-6">
-                {galleryImages.slice(1, 5).map((src, index, sliced) => (
-                  <div
-                    key={`${src}-${index}`}
-                    className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-beige/40 sm:rounded-3xl"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openGalleryAt(index + 1)}
-                      className="relative h-full w-full cursor-pointer"
-                      aria-label={`Open ${hostel.title} photo ${index + 2}`}
+              {/* Right 2x2 Grid */}
+              {galleryImages.length > 1 && (
+                <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+                  {galleryImages.slice(1, 5).map((src, index, sliced) => (
+                    <div
+                      key={`${src}-${index}`}
+                      className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-beige/40 sm:rounded-3xl"
                     >
-                      <Image
-                        src={src}
-                        alt={`${hostel.title} view ${index + 2}`}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 1024px) 50vw, 25vw"
-                      />
-                    </button>
-
-                    {index === sliced.length - 1 && (
                       <button
                         type="button"
-                        onClick={() => openGalleryAt(0)}
-                        className="absolute right-3 bottom-3 z-10 cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-black shadow-md transition-colors hover:bg-yellow"
+                        onClick={() => openGalleryAt(index + 1)}
+                        className="relative h-full w-full cursor-pointer"
+                        aria-label={`Open ${hostel.title} photo ${index + 2}`}
                       >
-                        View all {galleryImages.length} photos
+                        <Image
+                          src={src}
+                          alt={`${hostel.title} view ${index + 2}`}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          sizes="(max-width: 1024px) 50vw, 25vw"
+                        />
                       </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+
+                      {index === sliced.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => openGalleryAt(0)}
+                          className="absolute right-3 bottom-3 z-10 cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-black shadow-md transition-colors hover:bg-yellow"
+                        >
+                          View all {galleryImages.length} photos
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </ScrollReveal>
         )}
 
         {/* Main Content + Sticky Sidebar */}
@@ -471,7 +492,7 @@ export default function HostelDetail({ slug }: { slug: string }) {
           <div className="min-w-0 space-y-10 lg:col-span-8">
             {/* Quick Stat Cards */}
             {statCards.length > 0 && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <ScrollReveal stagger={0.06} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {statCards.map((card) => (
                   <div
                     key={card.label}
@@ -485,12 +506,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                     </p>
                   </div>
                 ))}
-              </div>
+              </ScrollReveal>
             )}
 
             {/* About */}
             {hostel.description && (
-              <div className="space-y-2.5">
+              <ScrollReveal className="space-y-2.5">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   About {hostel.title}
                 </h2>
@@ -498,12 +519,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                   content={hostel.description}
                   className="text-[16px] sm:text-[18px] leading-relaxed text-brown!"
                 />
-              </div>
+              </ScrollReveal>
             )}
 
             {/* Room Types */}
             {occupanciesList.length > 0 && (
-              <div className="space-y-2">
+              <ScrollReveal className="space-y-2">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Room types
                 </h2>
@@ -511,12 +532,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                   {occupanciesList.join(", ")} room types &mdash; our team shares
                   current availability and prices on a call.
                 </p>
-              </div>
+              </ScrollReveal>
             )}
 
             {/* Amenities */}
             {amenitiesList.length > 0 && (
-              <div className="space-y-4">
+              <ScrollReveal className="space-y-4">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Amenities
                 </h2>
@@ -547,12 +568,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                     </div>
                   ))}
                 </div>
-              </div>
+              </ScrollReveal>
             )}
 
             {/* In Your Room */}
             {servicesList.length > 0 && (
-              <div className="space-y-4">
+              <ScrollReveal className="space-y-4">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   In your room
                 </h2>
@@ -583,12 +604,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                     </div>
                   ))}
                 </div>
-              </div>
+              </ScrollReveal>
             )}
 
             {/* Colleges Nearby */}
             {institutesList.length > 0 && (
-              <div className="space-y-4">
+              <ScrollReveal className="space-y-4">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Colleges nearby
                 </h2>
@@ -628,12 +649,12 @@ export default function HostelDetail({ slug }: { slug: string }) {
                     </div>
                   </div>
                 )}
-              </div>
+              </ScrollReveal>
             )}
 
             {/* Location */}
             {hasLocationSection && (
-              <div className="space-y-4">
+              <ScrollReveal className="space-y-4">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Location
                 </h2>
@@ -645,14 +666,9 @@ export default function HostelDetail({ slug }: { slug: string }) {
 
                 {mapsQuery && (
                   <div className="h-[260px] w-full overflow-hidden rounded-3xl border border-beige bg-beige/40 sm:h-[300px]">
-                    <iframe
+                    <MapEmbed
                       title={`${hostel.title} Location Map`}
                       src={`https://maps.google.com/maps?q=${mapsQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                      width="100%"
-                      height="100%"
-                      className="block h-full w-full border-0"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
                     />
                   </div>
                 )}
@@ -668,301 +684,286 @@ export default function HostelDetail({ slug }: { slug: string }) {
                     <span aria-hidden="true">&#8599;</span>
                   </Link>
                 )}
-              </div>
+              </ScrollReveal>
             )}
 
             {/* Good to Know (FAQ) */}
             {faqsList.length > 0 && (
-              <div className="space-y-4">
+              <ScrollReveal className="space-y-4">
                 <h2 className="font-unbounded text-xl sm:text-2xl font-bold text-black">
                   Good to know
                 </h2>
-                <div className="divide-y divide-beige border-y border-beige">
-                  {faqsList.map((faq, index) => {
-                    const isOpen = openFaq === index;
-                    return (
-                      <div key={`${faq.question}-${index}`} className="py-4">
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaq(isOpen ? null : index)}
-                          aria-expanded={isOpen}
-                          className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                        >
-                          <span className="font-unbounded text-sm font-bold text-black sm:text-base">
-                            {faq.question}
-                          </span>
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold text-black">
-                            {isOpen ? "−" : "+"}
-                          </span>
-                        </button>
-                        {isOpen && (
-                          <p className="mt-2.5 pr-8 text-xs leading-relaxed text-brown sm:text-sm">
-                            {faq.answer}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                <AccordionList
+                  defaultOpenId={
+                    faqsList[0] ? `${faqsList[0].question}-0` : null
+                  }
+                  items={faqsList.map((faq, index) => ({
+                    id: `${faq.question}-${index}`,
+                    title: faq.question,
+                    content: <p>{faq.answer}</p>,
+                  }))}
+                />
+              </ScrollReveal>
             )}
           </div>
 
           {/* Right Sticky Booking Sidebar */}
           <aside className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <div className="rounded-[28px] border border-beige bg-white p-5 shadow-sm sm:p-6">
-              {priceLabel && (
-                <>
-                  <p className="text-[12px] font-medium text-brown/75">
-                    Starting at
-                  </p>
-                  <div className="mt-0.5 flex items-baseline gap-1.5">
-                    <span className="font-unbounded text-[28px] sm:text-[36px] font-bold text-black">
-                      {priceLabel}
-                    </span>
-                    {rentFrequency && (
-                      <span className="text-[12px] text-brown">
-                        / {rentFrequency}
+            <ScrollReveal>
+              <div className="rounded-[28px] border border-beige bg-white p-5 shadow-sm sm:p-6">
+                {priceLabel && (
+                  <>
+                    <p className="text-[12px] font-medium text-brown/75">
+                      Starting at
+                    </p>
+                    <div className="mt-0.5 flex items-baseline gap-1.5">
+                      <span className="font-unbounded text-[28px] sm:text-[36px] font-bold text-black">
+                        {priceLabel}
                       </span>
-                    )}
-                  </div>
-                </>
-              )}
+                      {rentFrequency && (
+                        <span className="text-[12px] text-brown">
+                          / {rentFrequency}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
 
-              {/* Inquiry Tabs */}
-              <div
-                className={`${priceLabel ? "mt-5" : ""} grid grid-cols-2 gap-1 rounded-full bg-cream p-1`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInquiryTab("visit");
-                    setFormError(null);
-                    setSubmitted(false);
-                  }}
-                  className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "visit"
-                    ? "bg-dark-brown text-white"
-                    : "text-brown hover:text-black"
-                    }`}
+                {/* Inquiry Tabs */}
+                <div
+                  className={`${priceLabel ? "mt-5" : ""} grid grid-cols-2 gap-1 rounded-full bg-cream p-1`}
                 >
-                  Schedule a visit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInquiryTab("callback");
-                    setFormError(null);
-                    setSubmitted(false);
-                  }}
-                  className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "callback"
-                    ? "bg-dark-brown text-white"
-                    : "text-brown hover:text-black"
-                    }`}
-                >
-                  Request callback
-                </button>
-              </div>
-
-              {formError && (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
-                >
-                  {formError}
-                </p>
-              )}
-
-              <form onSubmit={handleInquirySubmit} className="mt-4 space-y-3">
-                <div>
-                  <label
-                    htmlFor="hostel-name"
-                    className="block text-[12px] font-semibold text-black"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInquiryTab("visit");
+                      setFormError(null);
+                      setSubmitted(false);
+                    }}
+                    className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "visit"
+                      ? "bg-dark-brown text-white"
+                      : "text-brown hover:text-black"
+                      }`}
                   >
-                    Full Name <span className="text-black">*</span>
-                  </label>
-                  <input
-                    id="hostel-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="Your full name"
-                    className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                  />
+                    Schedule a visit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInquiryTab("callback");
+                      setFormError(null);
+                      setSubmitted(false);
+                    }}
+                    className={`cursor-pointer rounded-full py-2 text-xs font-semibold transition-colors ${inquiryTab === "callback"
+                      ? "bg-dark-brown text-white"
+                      : "text-brown hover:text-black"
+                      }`}
+                  >
+                    Request callback
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                {formError && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+                  >
+                    {formError}
+                  </p>
+                )}
+
+                <form onSubmit={handleInquirySubmit} className="mt-4 space-y-3">
                   <div>
                     <label
-                      htmlFor="hostel-phone"
+                      htmlFor="hostel-name"
                       className="block text-[12px] font-semibold text-black"
                     >
-                      Mobile Number <span className="text-black">*</span>
+                      Full Name <span className="text-black">*</span>
                     </label>
                     <input
-                      id="hostel-phone"
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      disabled={isSubmitting}
-                      placeholder="+91"
-                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="hostel-email"
-                      className="block text-[12px] font-semibold text-black"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      id="hostel-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      disabled={isSubmitting}
-                      placeholder="you@example.com"
-                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label
-                      htmlFor="hostel-city"
-                      className="block text-[12px] font-semibold text-black"
-                    >
-                      Hostel City <span className="text-black">*</span>
-                    </label>
-                    <select
-                      id="hostel-city"
-                      required
-                      value={effectiveHostelCity}
-                      onChange={(e) => setHostelCity(e.target.value)}
-                      disabled={isSubmitting}
-                      className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
-                    >
-                      <option value="">Select City</option>
-                      {cityOptions.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {inquiryTab === "visit" ? (
-                    <div>
-                      <label
-                        htmlFor="hostel-wantToVisit"
-                        className="block text-[12px] font-semibold text-black"
-                      >
-                        Want to Visit <span className="text-black">*</span>
-                      </label>
-                      <input
-                        id="hostel-wantToVisit"
-                        type="date"
-                        required
-                        min={new Date().toISOString().split("T")[0]}
-                        value={wantToVisit}
-                        onChange={(e) => setWantToVisit(e.target.value)}
-                        disabled={isSubmitting}
-                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label
-                        htmlFor="hostel-gender"
-                        className="block text-[12px] font-semibold text-black"
-                      >
-                        Gender <span className="text-black">*</span>
-                      </label>
-                      <select
-                        id="hostel-gender"
-                        required
-                        value={gender}
-                        onChange={(e) =>
-                          setGender(e.target.value as "Girls" | "Boys")
-                        }
-                        disabled={isSubmitting}
-                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
-                      >
-                        <option value="">Select</option>
-                        <option value="Girls">Girls</option>
-                        <option value="Boys">Boys</option>
-                      </select>
-                    </div>
-                  )}
-                </div>
-
-                {inquiryTab === "visit" && (
-                  <div>
-                    <label
-                      htmlFor="hostel-college"
-                      className="block text-[12px] font-semibold text-black"
-                    >
-                      College <span className="text-black">*</span>
-                    </label>
-                    <input
-                      id="hostel-college"
+                      id="hostel-name"
                       type="text"
                       required
-                      value={collegeName}
-                      onChange={(e) => setCollegeName(e.target.value)}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       disabled={isSubmitting}
-                      placeholder="e.g. NMIMS, Mithibai, etc."
+                      placeholder="Your full name"
                       className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
                     />
                   </div>
-                )}
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="mt-1 w-full cursor-pointer rounded-full bg-black py-3 text-xs font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSubmitting
-                    ? "Submitting..."
-                    : inquiryTab === "visit"
-                      ? "Request Visit"
-                      : "Request Callback"}
-                </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label
+                        htmlFor="hostel-phone"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        Mobile Number <span className="text-black">*</span>
+                      </label>
+                      <input
+                        id="hostel-phone"
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        disabled={isSubmitting}
+                        placeholder="+91"
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                      />
+                    </div>
 
-                <Link
-                  href={`tel:${info_data.mobile}`}
-                  className="block w-full rounded-full border border-black/30 py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
-                >
-                  Call {info_data.mobile}
-                </Link>
+                    <div>
+                      <label
+                        htmlFor="hostel-email"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        Email Address
+                      </label>
+                      <input
+                        id="hostel-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isSubmitting}
+                        placeholder="you@example.com"
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                      />
+                    </div>
+                  </div>
 
-                {hostel.brochure?.url && (
-                  <Link
-                    href={hostel.brochure.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full rounded-full border border-beige bg-ivory py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label
+                        htmlFor="hostel-city"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        Hostel City <span className="text-black">*</span>
+                      </label>
+                      <select
+                        id="hostel-city"
+                        required
+                        value={effectiveHostelCity}
+                        onChange={(e) => setHostelCity(e.target.value)}
+                        disabled={isSubmitting}
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                      >
+                        <option value="">Select City</option>
+                        {cityOptions.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {inquiryTab === "visit" ? (
+                      <div>
+                        <label
+                          htmlFor="hostel-wantToVisit"
+                          className="block text-[12px] font-semibold text-black"
+                        >
+                          Want to Visit <span className="text-black">*</span>
+                        </label>
+                        <input
+                          id="hostel-wantToVisit"
+                          type="date"
+                          required
+                          min={new Date().toISOString().split("T")[0]}
+                          value={wantToVisit}
+                          onChange={(e) => setWantToVisit(e.target.value)}
+                          disabled={isSubmitting}
+                          className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <label
+                          htmlFor="hostel-gender"
+                          className="block text-[12px] font-semibold text-black"
+                        >
+                          Gender <span className="text-black">*</span>
+                        </label>
+                        <select
+                          id="hostel-gender"
+                          required
+                          value={gender}
+                          onChange={(e) =>
+                            setGender(e.target.value as "Girls" | "Boys")
+                          }
+                          disabled={isSubmitting}
+                          className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3 py-2 text-[12px] text-black outline-none focus:border-black disabled:opacity-60"
+                        >
+                          <option value="">Select</option>
+                          <option value="Girls">Girls</option>
+                          <option value="Boys">Boys</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {inquiryTab === "visit" && (
+                    <div>
+                      <label
+                        htmlFor="hostel-college"
+                        className="block text-[12px] font-semibold text-black"
+                      >
+                        College <span className="text-black">*</span>
+                      </label>
+                      <input
+                        id="hostel-college"
+                        type="text"
+                        required
+                        value={collegeName}
+                        onChange={(e) => setCollegeName(e.target.value)}
+                        disabled={isSubmitting}
+                        placeholder="e.g. NMIMS, Mithibai, etc."
+                        className="mt-1 w-full rounded-xl border border-beige bg-ivory px-3.5 py-2 text-[12px] text-black placeholder:text-brown/50 outline-none focus:border-black disabled:opacity-60"
+                      />
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="mt-1 w-full cursor-pointer rounded-full bg-black py-3 text-xs font-semibold text-yellow transition-colors hover:bg-brown disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Download Brochure
+                    {isSubmitting
+                      ? "Submitting..."
+                      : inquiryTab === "visit"
+                        ? "Request Visit"
+                        : "Request Callback"}
+                  </button>
+
+                  <Link
+                    href={`tel:${info_data.mobile}`}
+                    className="block w-full rounded-full border border-black/30 py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
+                  >
+                    Call {info_data.mobile}
                   </Link>
-                )}
 
-                {submitted && (
-                  <p className="rounded-2xl bg-cream px-3 py-2 text-center text-[12px] font-medium text-black">
-                    Request sent! Our team will contact you shortly.
+                  {hostel.brochure?.url && (
+                    <Link
+                      href={hostel.brochure.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full rounded-full border border-beige bg-ivory py-2.5 text-center text-xs font-semibold text-black transition-colors hover:border-black"
+                    >
+                      Download Brochure
+                    </Link>
+                  )}
+
+                  {submitted && (
+                    <p className="rounded-2xl bg-cream px-3 py-2 text-center text-[12px] font-medium text-black">
+                      Request sent! Our team will contact you shortly.
+                    </p>
+                  )}
+
+                  <p className="pt-1 text-center text-[11px] text-brown/70">
+                    No spam. The property manager calls back within 2 hours.
                   </p>
-                )}
-
-                <p className="pt-1 text-center text-[11px] text-brown/70">
-                  No spam. The property manager calls back within 2 hours.
-                </p>
-              </form>
-            </div>
+                </form>
+              </div>
+            </ScrollReveal>
           </aside>
         </div>
       </div>

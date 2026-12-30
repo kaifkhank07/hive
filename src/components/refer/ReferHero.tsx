@@ -4,6 +4,7 @@ import { useState } from "react";
 import Description from "../utils/Description";
 import Eyebrow from "../utils/Eyebrow";
 import Heading from "../utils/Heading";
+import ScrollReveal from "../animation/ScrollReveal";
 import Image from "next/image";
 import { useAssets } from "@/data/assets";
 
@@ -37,7 +38,7 @@ export default function ReferHero() {
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
           {/* Left Content */}
-          <div className="space-y-6 lg:col-span-7">
+          <ScrollReveal stagger={0.08} delay={0.2} className="space-y-6 lg:col-span-7">
             <Eyebrow text="Refer & Earn" />
 
             <Heading
@@ -98,10 +99,10 @@ export default function ReferHero() {
                 </button>
               </div>
             )}
-          </div>
+          </ScrollReveal>
 
           {/* Right Voucher Card */}
-          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+          <ScrollReveal delay={0.15} className="flex justify-center lg:col-span-5 lg:justify-end">
             <div className="relative mx-auto flex aspect-square w-full max-w-[400px] items-center justify-center">
               {/* Yellow Background */}
               <div className="absolute inset-0 m-4 aspect-square rounded-[28px] bg-yellow/40" />
@@ -140,7 +141,7 @@ export default function ReferHero() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

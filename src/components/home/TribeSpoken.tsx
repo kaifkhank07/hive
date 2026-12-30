@@ -1,6 +1,8 @@
 "use client";
 
 import Heading from "../utils/Heading";
+import Marquee from "../animation/Marquee";
+import ScrollReveal from "../animation/ScrollReveal";
 
 interface Testimonial {
   quote: string;
@@ -87,7 +89,7 @@ const bottomRowTestimonials: Testimonial[] = [
 
 export default function TribeSpoken() {
   return (
-    <section className="w-full py-6 sm:py-8 lg:py-14 space-y-6 sm:space-y-8">
+    <ScrollReveal stagger={0.08} delay={0.2} className="w-full py-6 sm:py-8 lg:py-14 space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <Heading firstText="The tribe" secondText="has spoken." />
@@ -96,63 +98,36 @@ export default function TribeSpoken() {
       {/* Dual Opposite-Direction Marquee Rows */}
       <div className="space-y-4 sm:space-y-5">
         {/* Top Row: Scrolls Left */}
-        <div className="w-full overflow-hidden">
-          <div className="tribe-marquee-left flex w-max items-stretch">
-            {[...topRowTestimonials, ...topRowTestimonials].map((item, index) => (
-              <div key={`top-${index}`} className="flex pr-4 sm:pr-5">
-                <TestimonialCard item={item} variant="white" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <Marquee
+          direction="left"
+          duration={45}
+          repeat={4}
+          pauseOnHover
+          trackClassName="items-stretch"
+        >
+          {topRowTestimonials.map((item, index) => (
+            <div key={`top-${index}`} className="flex self-stretch pr-4 sm:pr-5">
+              <TestimonialCard item={item} variant="white" />
+            </div>
+          ))}
+        </Marquee>
 
         {/* Bottom Row: Scrolls Right */}
-        <div className="w-full overflow-hidden">
-          <div className="tribe-marquee-right flex w-max items-stretch">
-            {[...bottomRowTestimonials, ...bottomRowTestimonials].map(
-              (item, index) => (
-                <div key={`bottom-${index}`} className="flex pr-4 sm:pr-5">
-                  <TestimonialCard item={item} variant="cream" />
-                </div>
-              )
-            )}
-          </div>
-        </div>
+        <Marquee
+          direction="right"
+          duration={45}
+          repeat={4}
+          pauseOnHover
+          trackClassName="items-stretch"
+        >
+          {bottomRowTestimonials.map((item, index) => (
+            <div key={`bottom-${index}`} className="flex self-stretch pr-4 sm:pr-5">
+              <TestimonialCard item={item} variant="cream" />
+            </div>
+          ))}
+        </Marquee>
       </div>
-
-      <style jsx>{`
-        @keyframes tribe-scroll-left {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-
-        @keyframes tribe-scroll-right {
-          from {
-            transform: translateX(-50%);
-          }
-          to {
-            transform: translateX(0);
-          }
-        }
-
-        .tribe-marquee-left {
-          animation: tribe-scroll-left 35s linear infinite;
-        }
-
-        .tribe-marquee-right {
-          animation: tribe-scroll-right 35s linear infinite;
-        }
-
-        .tribe-marquee-left:has(.tribe-card:hover),
-        .tribe-marquee-right:has(.tribe-card:hover) {
-          animation-play-state: paused;
-        }
-      `}</style>
-    </section>
+    </ScrollReveal>
   );
 }
 

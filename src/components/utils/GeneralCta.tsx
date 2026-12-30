@@ -6,6 +6,7 @@ import Description from "./Description";
 import { useState } from "react";
 import ScheduleVisitModal from "../shared/ScheduleVisitModal";
 import EnquiryModal from "../shared/EnquiryModal";
+import ScrollReveal from "../animation/ScrollReveal";
 
 export type CtaButton =
   | {
@@ -58,12 +59,12 @@ export default function GeneralCta({
     <section className="w-full py-6 sm:py-8 lg:py-14">
       <div className="max-w-width mx-auto px-4 sm:px-6 lg:px-20">
         <div className="flex flex-col gap-6 rounded-[32px] bg-yellow px-6 py-10 text-black sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-14">
-          <div>
+          <ScrollReveal stagger={0.08} delay={0.2}>
             <Heading firstText={text} className={`${headingWidth} text-3xl sm:text-4xl lg:text-6xl`} />
             {description && (
               <Description text={description} className="mt-4 text-dark-brown" />
             )}
-          </div>
+          </ScrollReveal>
 
           {buttons.length > 0 && (
             <div className="flex shrink-0 flex-wrap items-center gap-3">
