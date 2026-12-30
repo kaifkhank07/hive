@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { generateSEO } from "@/lib/seo";
 import RefundContent from "@/components/refunds/RefundContent";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | The Hive",
+export const metadata = generateSEO({
+  title: "Refund Policy",
   description:
-    "Booking cancellation and refund policies for Hive Hostels advance payments, token amounts, and lock-in periods.",
-};
+    "Booking cancellation and refund policies for Hive advance payments, token amounts, and lock-in periods.",
+  path: "/refund",
+});
 
 export default function RefundsPage() {
   return (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import connectToDatabase from "@/lib/mongodb";
+import { generateSEO } from "@/lib/seo";
 import { City } from "@/models/city.model";
 import { Locality } from "@/models/locality.model";
 import { Institute } from "@/models/institute.model";
@@ -120,43 +121,29 @@ export function buildCityListingMetadata(params: {
 
   const title =
     (!placeName && cityMeta?.title) ||
-    `${categoryLabel} in ${locationLabel} | The Hive`;
+    `${categoryLabel} in ${locationLabel}`;
 
   const description =
     (!placeName && cityMeta?.description) ||
-    `Explore verified ${categoryLabel.toLowerCase()} in ${locationLabel} with The Hive. Fully furnished rooms, daily meals, high-speed Wi-Fi, laundry, and 24/7 security.`;
+    `Explore verified ${categoryLabel.toLowerCase()} in ${locationLabel} with Hive. Fully furnished rooms, daily meals, high-speed Wi-Fi, laundry, and 24/7 security.`;
 
   const keywords =
     !placeName && cityMeta?.keywords && cityMeta.keywords.length > 0
       ? cityMeta.keywords
       : [
-          `${categoryLabel.toLowerCase()} in ${locationLabel}`,
-          `student accommodation ${locationLabel}`,
-          `hostel near ${locationLabel}`,
-          "The Hive",
-        ];
+        `${categoryLabel.toLowerCase()} in ${locationLabel}`,
+        `student accommodation ${locationLabel}`,
+        `hostel near ${locationLabel}`,
+        "Hive",
+      ];
 
-  return {
+  return generateSEO({
     title,
     description,
+    image: cityMeta?.imageUrl,
+    path: canonicalPath,
     keywords,
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonicalPath,
-      type: "website",
-      images: cityMeta?.imageUrl ? [{ url: cityMeta.imageUrl }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: cityMeta?.imageUrl ? [cityMeta.imageUrl] : undefined,
-    },
-  };
+  });
 }
 
 export interface FooterLinkItem {
@@ -214,20 +201,20 @@ export async function getCityFooterColumns(rawCitySlug: string): Promise<{
 
     if (localities.length > 0) {
       columns.push({
-        title: "Hostels by Locality",
-        links: localities.flatMap((loc) => [
-          { label: `Hostels in ${loc.name}`, href: `/hostel-listings/${loc.slug}/${city}` },
-          { label: `Girls Hostels in ${loc.name}`, href: `/girls-hostel-listings/${loc.slug}/${city}` },
-          { label: `Boys Hostels in ${loc.name}`, href: `/boys-hostel-listings/${loc.slug}/${city}` },
-        ]),
-      });
-
-      columns.push({
         title: "PG by Locality",
         links: localities.flatMap((loc) => [
           { label: `PG in ${loc.name}`, href: `/pg-listings/${loc.slug}/${city}` },
           { label: `Girls PG in ${loc.name}`, href: `/girls-pg-listings/${loc.slug}/${city}` },
           { label: `Boys PG in ${loc.name}`, href: `/boys-pg-listings/${loc.slug}/${city}` },
+        ]),
+      });
+
+      columns.push({
+        title: "Hostels by Locality",
+        links: localities.flatMap((loc) => [
+          { label: `Hostels in ${loc.name}`, href: `/hostel-listings/${loc.slug}/${city}` },
+          { label: `Girls Hostels in ${loc.name}`, href: `/girls-hostel-listings/${loc.slug}/${city}` },
+          { label: `Boys Hostels in ${loc.name}`, href: `/boys-hostel-listings/${loc.slug}/${city}` },
         ]),
       });
     }
@@ -236,8 +223,8 @@ export async function getCityFooterColumns(rawCitySlug: string): Promise<{
       columns.push({
         title: "Near Colleges",
         links: institutes.flatMap((inst) => [
-          { label: `Hostels near ${inst.name}`, href: `/hostel_listings/${inst.slug}/${city}` },
-          { label: `PG near ${inst.name}`, href: `/pg_listings/${inst.slug}/${city}` },
+          { label: `Hostels near ${inst.name}`, href: `/hostel_listing/${inst.slug}/${city}` },
+          { label: `PG near ${inst.name}`, href: `/pg_listing/${inst.slug}/${city}` },
         ]),
       });
     }
@@ -247,3 +234,4 @@ export async function getCityFooterColumns(rawCitySlug: string): Promise<{
     return null;
   }
 }
+

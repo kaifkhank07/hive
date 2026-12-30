@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { generateSEO } from "@/lib/seo";
 import CareerHero from "@/components/career/CareerHero";
 import WhyTheHive from "@/components/career/WhyTheHive";
 import OpenTeamsSection from "@/components/career/OpenTeamsSection";
 
-export const metadata: Metadata = {
-  title: "Careers | The Hive",
+export const metadata = generateSEO({
+  title: "Careers",
   description:
-    "Join India's coolest emerging student living tribe. Explore open teams and apply in a minute at The Hive.",
-};
+    "Join India's coolest emerging student living tribe. Explore open teams and apply in a minute at Hive.",
+  path: "/career",
+});
 
 export default function CareerPage() {
   return (

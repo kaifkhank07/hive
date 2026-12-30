@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { generateSEO } from "@/lib/seo";
 import PrivacyContent from "@/components/privacy/PrivacyContent";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | The Hive",
+export const metadata = generateSEO({
+  title: "Privacy Policy",
   description:
     "Privacy Policy for COLSTAY PVT LTD / AHPL covering personally identifiable information collected on www.thehivehostels.com.",
-};
+  path: "/policy",
+});
 
 export default function PrivacyPage() {
   return (

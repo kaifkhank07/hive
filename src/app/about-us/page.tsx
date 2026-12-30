@@ -1,9 +1,17 @@
+import { generateSEO } from "@/lib/seo";
 import AboutHero from "@/components/about/AboutHero";
 import AboutStats from "@/components/about/AboutStats";
 import ColstayFamily from "@/components/about/ColstayFamily";
 import HowHiveGrew from "@/components/about/HowHiveGrew";
 import WhatWeBelieve from "@/components/about/WhatWeBelieve";
 import GeneralCta from "@/components/utils/GeneralCta";
+
+export const metadata = generateSEO({
+    title: "About Us",
+    description:
+        "Learn how Hive builds modern, community-first student residences across India with furnished rooms, meals, and 24/7 support.",
+    path: "/about-us",
+});
 
 export default function AboutPage() {
     return (

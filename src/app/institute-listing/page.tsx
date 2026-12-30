@@ -1,6 +1,14 @@
+import { generateSEO } from "@/lib/seo";
 import InstitutesDirectory from "@/components/institutes/InstitutesDirectory";
 import GeneralCta from "@/components/utils/GeneralCta";
 import { info_data } from "@/data/info";
+
+export const metadata = generateSEO({
+    title: "Hostels Near Top Colleges & Institutes",
+    description:
+        "Find student hostels within walking or short-commute distance of leading universities and colleges across India.",
+    path: "/institute-listing",
+});
 
 export default function InstitutesPage() {
     return (

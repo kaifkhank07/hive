@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { generateSEO } from "@/lib/seo";
 import TermsContent from "@/components/terms/TermsContent";
 
-export const metadata: Metadata = {
-    title: "Terms & Conditions | The Hive",
+export const metadata = generateSEO({
+    title: "Terms & Conditions",
     description:
         "Standard Terms and Conditions for residential accommodation services provided by COLSTAY PVT LTD.",
-};
-
+    path: "/terms-and-condition",
+});
 
 export default function TermsPage() {
     return (

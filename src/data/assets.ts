@@ -2,7 +2,7 @@ export const useAssets = () => {
     return {
         // Logos
         logo: "/Images/logo.png",
-        favicon: "/Images/logo.png",
+        favicon: "/Images/favicon.png",
 
         // Home Page
         hero1: "/Images/image-01.jpg",

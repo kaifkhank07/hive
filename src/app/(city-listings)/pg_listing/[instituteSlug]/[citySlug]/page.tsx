@@ -14,15 +14,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const listing = await resolveCitySubListing(citySlug, instituteSlug, "institute");
   if (!listing.found) return { title: "Page Not Found | The Hive" };
   return buildCityListingMetadata({
-    categoryLabel: "Hostels near",
+    categoryLabel: "PG near",
     cityName: listing.cityName,
     placeName: listing.placeName,
-    canonicalPath: `/hostel_listings/${listing.instituteSlug}/${listing.citySlug}`,
+    canonicalPath: `/pg_listing/${listing.instituteSlug}/${listing.citySlug}`,
     cityMeta: { imageUrl: listing.imageUrl },
   });
 }
 
-export default async function HostelListingsInstituteCityPage({ params }: PageProps) {
+export default async function PgListingsInstituteCityPage({ params }: PageProps) {
   const { instituteSlug, citySlug } = await params;
   const listing = await resolveCitySubListing(citySlug, instituteSlug, "institute");
   if (!listing.found) notFound();
@@ -32,7 +32,7 @@ export default async function HostelListingsInstituteCityPage({ params }: PagePr
       cityName={listing.cityName}
       initialInstituteSlug={listing.instituteSlug}
       placeName={listing.placeName}
-      categoryLabel="Hostels"
+      categoryLabel="PG Accommodation"
     />
   );
 }

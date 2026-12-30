@@ -1,6 +1,14 @@
+import { generateSEO } from "@/lib/seo";
 import BlogsJournal from "@/components/blogs/BlogsJournal";
 import GeneralCta from "@/components/utils/GeneralCta";
 import { info_data } from "@/data/info";
+
+export const metadata = generateSEO({
+  title: "Blog & Student Living Journal",
+  description:
+    "City guides, hostel living tips, student life stories, and community highlights from Hive.",
+  path: "/blog",
+});
 
 export default function BlogsPage() {
   return (

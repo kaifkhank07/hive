@@ -1,7 +1,15 @@
 import { Suspense } from "react";
+import { generateSEO } from "@/lib/seo";
 import GeneralCta from "@/components/utils/GeneralCta";
 import HostelsCatalog from "@/components/hostels/HostelsCatalog";
 import { info_data } from "@/data/info";
+
+export const metadata = generateSEO({
+    title: "Student Hostels & Residences",
+    description:
+        "Browse verified boys, girls, and co-ed student hostels across Mumbai, Pune, Ahmedabad, Noida, and Jalandhar with all-inclusive rent.",
+    path: "/hostel-listing",
+});
 
 export default function HostelsPage() {
     return (

@@ -1,3 +1,4 @@
+import { generateSEO } from "@/lib/seo";
 import AsSeenIn from "@/components/home/AsSeenIn";
 import BookVisitCta from "@/components/home/BookVisitCta";
 import DayInLife from "@/components/home/DayInLife";
@@ -10,6 +11,10 @@ import OneRent from "@/components/home/OneRent";
 import PickYourCity from "@/components/home/PickYourCity";
 import StriveTribeThrive from "@/components/home/StriveTribeThrive";
 import TribeSpoken from "@/components/home/TribeSpoken";
+
+export const metadata = generateSEO({
+  path: "/",
+});
 
 export default function Home() {
   return (

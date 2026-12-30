@@ -4,8 +4,12 @@ import { AdminAuthProvider } from "@/store/useAdminAuthStore";
 import { AdminThemeProvider } from "@/store/useAdminThemeStore";
 
 export const metadata: Metadata = {
-  title: "Hive Admin | Management Portal",
+  title: { absolute: "Hive Admin | Management Portal" },
   description: "Hive student living and hostel management portal.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
